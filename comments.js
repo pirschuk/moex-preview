@@ -95,7 +95,7 @@
 .pins-pop textarea{min-height:64px}\
 .pins-pop textarea:focus,.pins-pop input:focus{outline:none;border-color:#3d57d0}\
 .pins-pop .act{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}\
-.pins-btn{all:unset;cursor:pointer;padding:6px 12px;border-radius:8px;font:500 14px/20px Inter,system-ui,sans-serif;background:#3d57d0;color:#fff}\
+.pins-btn{all:unset;cursor:pointer;white-space:nowrap;padding:6px 12px;border-radius:8px;font:500 14px/20px Inter,system-ui,sans-serif;background:#3d57d0;color:#fff}\
 .pins-btn.sec{background:#fff;color:#212121;box-shadow:inset 0 0 0 1px #b9bbc6}\
 .pins-btn:disabled{opacity:.5;cursor:default}\
 .pins-side{position:fixed;top:0;right:0;bottom:0;width:340px;background:#fff;box-shadow:-8px 0 24px rgba(0,0,0,.15);pointer-events:auto;display:flex;flex-direction:column}\
@@ -107,9 +107,9 @@
 .pins-side .it.res{opacity:.55}\
 .pins-side .it .txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\
 .pins-side input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:#3d57d0}\
-.pins-side .tools{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #eceef3}\
+.pins-side .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-bottom:1px solid #eceef3}\
 .pins-side label{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:400;cursor:pointer}\
-.pins-err{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:#e0533d;color:#fff;padding:6px 12px;border-radius:8px;pointer-events:auto}\
+.pins-err{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);background:#e0533d;color:#fff;padding:6px 12px;border-radius:8px;pointer-events:auto}\
 .pins-hint{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:#1f2129;color:#fff;padding:6px 12px;border-radius:8px;font-size:13px}\
 ';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -141,7 +141,7 @@
     h += '<div class="pins-bar"><button data-a="toggle" class="' + (S.on ? 'on' : '') + '" title="Клавиша C">💬 Комментировать</button>' +
       '<button data-a="panel" class="' + (S.panel ? 'on' : '') + '">Все<span class="cnt">' + open + '</span></button>' +
       '<button data-a="show" title="Показать или скрыть пины">' + (S.show ? 'Скрыть пины' : 'Показать пины') + '</button></div>';
-    if (S.err) h += '<div class="pins-err">' + esc(S.err) + '</div>';
+    if (S.err) h += '<div class="pins-err"' + (S.ok ? ' style="background:#1f2129"' : '') + '>' + esc(S.err) + '</div>';
     var ta = root.querySelector('textarea'), keep = ta && { v: ta.value, id: ta.dataset.k };
     root.innerHTML = h; if (S.hover && !root.querySelector('[data-pin="' + S.hover + '"]')) S.hover = null; peekBox.innerHTML = '';
     if (S.hover) peekBox.innerHTML = (S.hover !== S.open && !S.draft) ? popPeek(S.items.filter(function (x) { return x.id === S.hover; })[0] || {}) : '';
@@ -178,7 +178,7 @@
         return '<button class="it' + (c.resolved ? ' res' : '') + '" data-a="goto" data-id="' + c.id + '"><div class="pins-msg"><div class="who">#' + numOf(c) + ' ' + esc(c.author) + '<span class="when">' + when(c.created_at) + (n ? ' · ответов: ' + n : '') + '</span></div><div class="txt">' + esc(c.body) + '</div></div></button>';
       }).join('');
     }).join('') || '<p style="color:#616161">Комментариев пока нет.</p>';
-    return '<div class="pins-side"><div class="hd">Комментарии<button class="pins-btn sec" data-a="panel" aria-label="Закрыть" style="padding:2px 8px">×</button></div><div class="tools"><button class="pins-btn sec" data-a="export" title="Скачать свои комментарии файлом">Скачать мои</button><label><input type="checkbox" data-a="showres"' + (S.showResolved ? ' checked' : '') + '>Решённые</label></div><div class="bd">' + b + '</div></div>';
+    return '<div class="pins-side"><div class="hd">Комментарии<button class="pins-btn sec" data-a="panel" aria-label="Закрыть" style="padding:2px 8px">×</button></div><div class="tools"><button class="pins-btn sec" data-a="export" title="Скачать свои комментарии файлом">Скачать мои</button><button class="pins-btn sec" data-a="import" title="Показать комментарии из файлов коллег">Загрузить чужие</button><label><input type="checkbox" data-a="showres"' + (S.showResolved ? ' checked' : '') + '>Решённые</label></div><div class="bd">' + b + '</div></div>';
   }
 
   function peek() {
@@ -205,7 +205,7 @@
 
   /* ---------- данные ---------- */
   function load() {
-    return api.list().then(function (a) { S.items = a; if (S.err) S.err = ''; render(); })
+    return api.list().then(function (a) { S.items = a; if (S.err && !S.ok) S.err = ''; render(); })
       .catch(function () { S.err = 'Не удалось загрузить комментарии'; render(); });
   }
   function fail() { S.err = 'Не удалось сохранить, попробуйте ещё раз'; render(); setTimeout(function () { S.err = ''; render(); }, 4000); }
@@ -257,10 +257,31 @@
       return;
     }
     if (a === 'export') {
-      var mine = api.all(); if (!mine.length) { S.err = 'Своих комментариев пока нет'; render(); setTimeout(function () { S.err = ''; render(); }, 3000); return; }
+      var mine = api.all().filter(function (c) { return !c.imported; }); if (!mine.length) { S.err = 'Своих комментариев пока нет'; render(); setTimeout(function () { S.err = ''; render(); }, 3000); return; }
       var blob = new Blob([JSON.stringify(mine, null, 1)], { type: 'application/json' }), u = URL.createObjectURL(blob), aEl = document.createElement('a');
       aEl.href = u; aEl.download = 'comments-' + PAGE + '-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json'; document.body.appendChild(aEl); aEl.click(); setTimeout(function () { aEl.remove(); URL.revokeObjectURL(u); }, 1000);
       return;
+    }
+    if (a === 'import') {
+      var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.multiple = true;
+      inp.onchange = function () {
+        var files = [].slice.call(inp.files || []); if (!files.length) return;
+        Promise.all(files.map(function (f) { return f.text().then(function (t) { try { return JSON.parse(t); } catch (e) { return null; } }); })).then(function (lists) {
+          var mine = api.all(), have = {}, added = 0, bad = 0;
+          S.items.forEach(function (c) { have[c.id] = 1; });
+          lists.forEach(function (l) {
+            if (!Array.isArray(l)) { bad++; return; }
+            l.forEach(function (c) {
+              if (!c || !c.id || !c.body || !c.author || have[c.id]) return;
+              if (c.page && c.page !== PAGE) return;
+              c.page = PAGE; c.imported = true; have[c.id] = 1; mine.push(c); added++;
+            });
+          });
+          api.save(mine); S.ok = !bad; S.err = bad ? 'Часть файлов не прочиталась' : 'Добавлено комментариев: ' + added; load();
+          setTimeout(function () { S.err = ''; S.ok = false; render(); }, 3500);
+        });
+      };
+      inp.click(); return;
     }
     if (a === 'del') {
       if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = 'Точно удалить?'; return; }
