@@ -61,8 +61,19 @@
     try { el = c.selector && document.querySelector(c.selector); } catch (e) { }
     if (el) {
       var r = el.getBoundingClientRect();
-      if (r.width || r.height) return { x: r.left + c.rx * r.width, y: r.top + c.ry * r.height };
+      if (r.width || r.height) {
+        var x = r.left + c.rx * r.width, y = r.top + c.ry * r.height;
+        for (var a = el.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+          var cs = getComputedStyle(a);
+          if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') {
+            var ar = a.getBoundingClientRect();
+            if (x < ar.left - 2 || x > ar.right + 2 || y < ar.top - 2 || y > ar.bottom + 2) return { x: x, y: y, hidden: true };
+          }
+        }
+        return { x: x, y: y };
+      }
     }
+    if (c.selector) return null;
     return { x: c.px - scrollX, y: c.py - scrollY };
   }
 
@@ -113,8 +124,8 @@
 .pins-hint{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:#1f2129;color:#fff;padding:6px 12px;border-radius:8px;font-size:13px}\
 ';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-  var root = document.createElement('div'); root.id = 'pins-root'; document.body.appendChild(root);
-  var peekBox = document.createElement('div'); peekBox.id = 'pins-root'; peekBox.className = 'pins-peekbox'; document.body.appendChild(peekBox);
+  var root = document.createElement('div'); root.id = 'pins-root'; document.documentElement.appendChild(root);
+  var peekBox = document.createElement('div'); peekBox.id = 'pins-root'; peekBox.className = 'pins-peekbox'; document.documentElement.appendChild(peekBox);
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function when(iso) { var d = new Date(iso); return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); }
@@ -190,6 +201,8 @@
     root.querySelectorAll('[data-pin]').forEach(function (el) {
       var id = el.dataset.pin, c = id === 'draft' ? S.draft : S.items.filter(function (x) { return x.id === id; })[0];
       if (!c) return; var p = posOf(c);
+      if (!p || p.hidden) { el.style.display = 'none'; var pp = root.querySelector('[data-pop="' + id + '"]'); if (pp && id !== 'draft') pp.style.display = 'none'; return; }
+      var pp2 = root.querySelector('[data-pop="' + id + '"]'); if (pp2) pp2.style.display = '';
       el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
       el.style.display = (p.y < -30 || p.y > H + 30) ? 'none' : '';
       var pop = root.querySelector('[data-pop="' + id + '"]') || (id === S.hover && peekBox.querySelector('[data-pop="' + id + '"]'));
@@ -237,7 +250,7 @@
       var c = S.items.filter(function (x) { return x.id === id; })[0]; if (!c) return;
       if (screen() !== c.screen) location.hash = c.screen === 'home' ? '' : c.screen;
       S.open = id; S.draft = null; render();
-      setTimeout(function () { var p = posOf(c); if (p.y < 80 || p.y > innerHeight - 80) scrollBy({ top: p.y - innerHeight / 3, behavior: 'smooth' }); }, 120);
+      setTimeout(function () { var el = null; try { el = c.selector && document.querySelector(c.selector); } catch (e) { } if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 150);
       return;
     }
     if (a === 'send') {
@@ -293,6 +306,15 @@
       api.resolve(id, v).then(function () { c2.resolved = v; if (v) S.open = null; render(); }).catch(fail);
     }
   });
+  root.addEventListener('wheel', function (e) {
+    if (!e.target.classList || !e.target.classList.contains('pins-catch')) return;
+    root.style.display = 'none'; var el = document.elementFromPoint(e.clientX, e.clientY); root.style.display = '';
+    for (; el && el !== document.documentElement; el = el.parentElement) {
+      var cs = getComputedStyle(el);
+      if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight) { el.scrollBy(e.deltaX, e.deltaY); e.preventDefault(); return; }
+    }
+    scrollBy(e.deltaX, e.deltaY);
+  }, { passive: false });
   document.addEventListener('mouseover', function (e) {
     var p = e.target.closest && e.target.closest('.pin[data-id]'), id = p ? p.dataset.id : null;
     if (id !== S.hover) { S.hover = id; peek(); }
