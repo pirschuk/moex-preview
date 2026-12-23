@@ -15,6 +15,8 @@
   h1{font-size:24px;line-height:32px;font-weight:700;margin:4px 0 8px}
   p.lead{font-size:16px;line-height:24px;color:#616161;margin:0 0 24px}
   .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .tag{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 8px;border-radius:6px;background:#fff4e5;color:#b25e00;font-size:12px;line-height:16px;font-weight:500}
+  a.card.concept{grid-column:1/-1;background:#fafafb;border-style:dashed}
   a.card{display:block;background:#fff;border:1px solid #d8d9e0;border-radius:12px;padding:24px;text-decoration:none;color:inherit;transition:border-color .15s}
   a.card:hover,a.card:focus-visible{border-color:#3d57d0;outline:none}
   .card h2{font-size:18px;line-height:24px;font-weight:600;margin:0 0 8px}
@@ -38,6 +40,11 @@
     <a class="card" href="admin/">
       <h2>Операторская (админка)</h2>
       <p>Кабинет оператора: главная, обращения в работе, карточка, изменение обращения, маршруты и категории.</p>
+      <span>Открыть →</span>
+    </a>
+    <a class="card concept" href="chat/">
+      <h2>Чат<span class="tag">Концепт</span></h2>
+      <p>Альтернативный вариант раздела: обращения через чат с помощником и специалистом. Это концепт для обсуждения, не текущий сценарий.</p>
       <span>Открыть →</span>
     </a>
   </div>

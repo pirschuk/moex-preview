@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOEX · Обращения · Чат (концепт)</title>
+<meta name="claude:search" content="Кликабельный прототип раздела поддержки B2B-кабинета биржи, привычный вариант: баннер ИИ-ассистента с двумя действиями, ассистент в оверлее под шапкой с ответами-ссылками, открытые обращения строками-карточками, частые вопросы и статья помощи с шагами, контакты, форма нового обращения и карточка обращения с перепиской с сотрудником. Светлый интерфейс на сером фоне с белыми карточками. Похоже на help center или service desk.">
+<link rel="stylesheet" href="tokens.css">
+<style>
+*{box-sizing:border-box}
+/* Интерфейс только светлый: иначе в тёмной теме браузера текст в полях становится белым */
+:root{color-scheme:light}
+/* Полосы прокрутки скрыты, прокрутка работает */
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+input,textarea,select{color:var(--color-text-primary)}
+html,body{margin:0;min-height:100%}
+/* Вьюпорт макета: кадр 1440 × 920 по центру окна браузера, показан в масштабе 120 % (DEC-006, рев. 49); если окно меньше — прокрутка */
+body{font-family:var(--font-family-base),system-ui,sans-serif;color:var(--color-text-primary);background:var(--color-bg-muted);display:flex;align-items:safe center;justify-content:safe center;min-height:100vh}
+.app{zoom:1.2;--frame-h:920px;width:1440px;height:var(--frame-h);flex:none;display:flex;flex-direction:column;overflow:hidden;position:relative;transform:translateZ(0);background:var(--color-bg-page);box-shadow:var(--shadow-lg)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3,p{margin:0}
+svg{flex:none}
+.ico{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ico20{width:20px;height:20px}.ico24{width:24px;height:24px}
+:focus-visible{outline:2px solid var(--color-border-strong);outline-offset:2px}
+.hidden{display:none!important}
+.sec{color:var(--color-text-secondary)}.ter{color:var(--color-text-tertiary)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ===== Шапка (как на платформе: мягкие серые кнопки без обводки) ===== */
+.header{flex:none;height:72px;background:var(--color-bg-surface);display:flex;align-items:center;gap:var(--space-200);padding:0 var(--space-300)}
+.logo{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;line-height:15px;color:var(--color-brand-default);text-transform:uppercase;margin-right:var(--space-100)}
+.logo b{background:var(--color-brand-default);color:var(--color-text-inverse);padding:4px 5px;font-size:15px}
+.hsoft{display:flex;align-items:center;gap:var(--space-100);height:40px;padding:0 var(--space-150);border:0;border-radius:var(--radius-100);background:var(--color-bg-hover);font-size:16px;line-height:24px}
+.hsoft.round{border-radius:var(--radius-full);padding:0 var(--space-200)}
+.header .sp{flex:1}
+.hbtn{position:relative;width:40px;height:40px;border:0;background:none;border-radius:var(--radius-100);display:grid;place-items:center}
+.hbtn:hover,.hbtn.on{background:var(--color-bg-hover)}
+.hbtn .dot{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:var(--color-brand-default);border:2px solid var(--color-bg-surface)}
+.user{display:flex;align-items:center;gap:var(--space-100);margin-left:var(--space-100)}
+.av{width:40px;height:40px;border-radius:var(--radius-full);background:var(--color-status-info-bg);color:var(--color-status-info);display:grid;place-items:center;flex:none;font-size:14px;line-height:16px;font-weight:500}
+.av.sm{width:32px;height:32px;font-size:12px}
+.av.neutral{background:var(--color-bg-hover);color:var(--color-text-primary)}
+
+/* ===== Окружение: Sidebar menu, по умолчанию свёрнуто (64) — решение дизайнера, Q-048. Контент тянется на всю ширину ===== */
+.shell{flex:1;min-height:0;display:flex;gap:var(--space-300);padding:var(--space-200) var(--space-300) var(--space-200) var(--space-200)}
+.menu{width:227px;flex:none;background:var(--color-bg-surface);border-radius:var(--radius-200);padding:var(--space-100);display:flex;flex-direction:column;gap:var(--space-50)}
+.menu button{display:flex;align-items:center;gap:var(--space-150);min-height:48px;padding:var(--space-100) var(--space-150);border:0;border-radius:var(--radius-100);background:none;text-align:left;font-size:16px;line-height:24px}
+.menu button:hover{background:var(--color-bg-hover)}
+.menu .grow{flex:1}
+.menu .collapse{border-top:1px solid var(--color-border-disabled);border-radius:0;margin-top:var(--space-100)}
+.menu.mini{width:64px}
+.menu.mini button{justify-content:center;padding:var(--space-100) 0}
+.menu.mini button span{display:none}
+.menu.mini .collapse .ico{transform:rotate(180deg)}
+.main{flex:1;min-width:0;min-height:0;overflow-y:auto;scrollbar-width:none}
+.main::-webkit-scrollbar{display:none}
+.page{width:100%;display:flex;flex-direction:column;gap:var(--space-300);padding-bottom:var(--space-600)}
+.crumbs{display:flex;gap:var(--space-100);font-size:14px;line-height:20px;color:var(--color-text-secondary)}
+.crumbs a{color:var(--color-text-link);text-decoration:none;cursor:pointer;white-space:nowrap}
+.crumbs span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-head h1 .num{color:var(--color-text-secondary)}
+
+/* Заголовок и вкладки — прямо на фоне страницы, как «Услуги: Все / Ваши» */
+.ptitle{display:flex;flex-direction:column;gap:var(--space-200);padding-top:var(--space-150)}
+.cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:var(--radius-full);background:var(--color-bg-muted);color:var(--color-text-primary);font-size:12px;line-height:16px;font-weight:500}
+.cnt.new{background:var(--color-brand-default);color:var(--color-text-inverse)}
+
+/* Карточка — белая, без обводки, радиус 16 (как карточки услуг) */
+.card{background:var(--color-bg-surface);border-radius:var(--radius-200);padding:var(--space-300)}
+.h-row{display:flex;justify-content:space-between;align-items:center;gap:var(--space-200)}
+
+/* Кнопки */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:8px 14px;border-radius:var(--radius-100);border:1px solid transparent;font-weight:500;font-size:16px;line-height:24px;white-space:nowrap;background:none}
+.btn.sm{height:32px;padding:6px 10px;font-size:14px;line-height:20px}
+.btn.primary{background:var(--color-action-primary-bg);color:var(--color-action-primary-fg)}
+.btn.secondary{background:var(--color-bg-surface);border-color:var(--color-border-default)}
+.btn.secondary:hover,.btn.tertiary:hover{background:var(--color-bg-hover)}
+.btn:disabled{background:var(--color-action-secondary-bg-disabled);color:var(--color-action-secondary-fg-disabled);border-color:transparent;cursor:not-allowed}
+.btn.icon{width:40px;padding:0}.btn.icon.sm{width:32px}
+.lnk{color:var(--color-text-link);text-decoration:none;cursor:pointer;background:none;border:0;padding:0;font:inherit;text-align:left;display:inline-flex;align-items:center;gap:4px}
+.lnk:hover{text-decoration:underline}
+
+/* Чипы-фильтры (как в каталоге услуг): серые пилюли, выбранный — тёмный */
+.chips{display:flex;flex-wrap:wrap;gap:var(--space-100)}
+.chip{height:32px;padding:0 var(--space-150);border:0;border-radius:var(--radius-full);background:var(--color-bg-hover);color:var(--color-text-secondary);font-size:14px;line-height:20px;font-weight:500}
+.chip:hover{background:var(--color-bg-muted)}
+.chip.on{background:var(--color-text-secondary);color:var(--color-text-inverse)}
+
+/* Поля Label Out */
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field>label{font-size:14px;line-height:16px;color:var(--color-text-secondary)}
+.req{color:var(--color-text-required)}
+.input{height:40px;border:1px solid var(--color-border-default);border-radius:var(--radius-125);padding:8px 10px;display:flex;align-items:center;gap:var(--space-100);background:var(--color-bg-surface);font-size:16px;line-height:24px}
+.input input,.input select,.input textarea{border:0;outline:0;flex:1;font:inherit;color:var(--color-text-primary);background:none;min-width:0;appearance:none;padding:0}
+.input select:invalid{color:var(--color-text-tertiary)}
+.input:focus-within{border-color:var(--color-border-strong)}
+.input .ic{color:var(--color-text-secondary);pointer-events:none}
+.input.ta{height:auto;align-items:stretch}.input.ta textarea{min-height:128px;resize:vertical}
+.field.err .input{border-color:var(--color-status-error)}
+.err-text{display:none;align-items:center;gap:4px;font-size:12px;line-height:16px;color:var(--color-text-error)}
+.field.err .err-text{display:flex}
+.caption{font-size:12px;line-height:16px;letter-spacing:.005em;color:var(--color-text-secondary)}
+.cap-row{display:flex;justify-content:space-between;gap:var(--space-200)}
+.field.err .hint-c{display:none}
+input::placeholder,textarea::placeholder{color:var(--color-text-tertiary)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-200)}
+.stack{display:flex;flex-direction:column;gap:var(--space-200)}
+
+/* Статусы: везде Soft — один вид статуса в строках и в шапке (DEC-004, ревизия 7) */
+.status{display:inline-flex;align-items:center;height:24px;padding:0 var(--space-100);border-radius:var(--radius-75);font-size:12px;line-height:16px;font-weight:500;white-space:nowrap;border:1px solid transparent}
+.st-info{background:var(--color-status-info-bg);color:var(--color-status-info)}
+.st-warning{background:var(--color-status-warning-bg);color:var(--color-status-warning)}
+.st-success{background:var(--color-status-success-bg);color:var(--color-status-success)}
+
+/* Alert */
+.alert{display:flex;gap:var(--space-100);align-items:flex-start;padding:var(--space-200);border-radius:var(--radius-200);border:1px solid}
+.alert .ai{flex:none;margin-top:2px}
+.alert.info{background:var(--color-status-info-bg);border-color:var(--color-status-info-border)}.alert.info .ai{color:var(--color-status-info)}
+.alert.error{background:var(--color-status-error-bg);border-color:var(--color-status-error-border)}.alert.error .ai{color:var(--color-status-error)}
+
+/* ===== Главная поддержки ===== */
+/* Баннер ИИ-ассистента: два действия — ассистент (оверлей) и обращение вручную (форма). Как баннеры «Услуги» и «Методические рекомендации Compliance» */
+.banner{display:flex;gap:var(--space-300);background:var(--color-bg-surface);border-radius:var(--radius-200);padding:var(--space-300) var(--space-300) var(--space-300) var(--space-400);min-height:224px}
+.banner.sm{min-height:168px}
+.banner .bt{flex:1;display:flex;flex-direction:column;justify-content:center;gap:var(--space-100);min-width:0}
+.banner .bt p{max-width:640px}
+.banner .bacts{display:flex;gap:var(--space-150);margin-top:var(--space-200)}
+/* Заглушка иллюстрации. TODO: иллюстрация из Pixso */
+.ph{width:360px;flex:none;border-radius:var(--radius-150);background:var(--color-bg-hover);border:1px dashed var(--color-border-default);display:grid;place-items:center;color:var(--color-text-tertiary);font-size:14px;line-height:20px}
+
+/* Темы: сетка 3 колонки, карточка = заголовок + 3 вопроса + «Все вопросы» */
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-300)}
+.tcard{background:var(--color-bg-surface);border-radius:var(--radius-200);padding:var(--space-300);display:flex;flex-direction:column;gap:var(--space-150);min-height:260px}
+.tcard h3{margin-bottom:var(--space-50)}
+.tcard .all:is(button):hover{text-decoration:underline}
+.tcard .ql{border:0;background:none;padding:0;text-align:left;font-size:16px;line-height:24px;color:var(--color-text-secondary)}
+/* В прототипе кликабельна одна статья — про продление сертификата */
+.tcard button.ql:hover{color:var(--color-text-primary);text-decoration:underline}
+.tcard .all{margin-top:auto;padding:var(--space-200) 0 0;border:0;background:none;color:inherit;text-align:left;font-weight:500;font-size:16px;line-height:24px;display:inline-flex;align-items:center;gap:var(--space-100);align-self:flex-start}
+
+/* Строки-карточки обращений (как «Услуги → Ваши») */
+.rows{display:flex;flex-direction:column;gap:var(--space-100)}
+.rc,.rhead{display:grid;grid-template-columns:minmax(0,1fr) 180px 140px 140px 24px;gap:var(--space-300);align-items:center}
+.rc{background:var(--color-bg-surface);border-radius:var(--radius-200);padding:var(--space-200) var(--space-300);border:0;text-align:left;width:100%}
+.rc:hover{box-shadow:var(--shadow-sm)}
+.rc .t{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rc .t b{font-weight:500;font-size:16px;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc .t.unread b{font-weight:700}
+.rc .t span{font-size:12px;line-height:16px;color:var(--color-text-secondary)}
+.rc .t .num{font-size:14px;line-height:20px;color:var(--color-text-primary)}
+.rc .end{display:flex;justify-content:flex-end;color:var(--color-text-tertiary)}
+.rhead{padding:0 var(--space-300);font-size:12px;line-height:16px;color:var(--color-text-secondary)}
+.sk{height:72px;border-radius:var(--radius-200);background:var(--color-bg-surface);position:relative;overflow:hidden}
+.sk::after{content:"";position:absolute;inset:24px auto 24px 24px;width:40%;border-radius:4px;background:var(--color-bg-hover);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.4}}
+
+/* «Не нашли ответ?» — на фоне страницы, без карточки: 4 канала в строку, отделено линией */
+.reach{display:flex;flex-direction:column;gap:var(--space-300)}
+.askcard{background:var(--color-bg-surface);border-radius:var(--radius-200);padding:var(--space-300);display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-200)}
+.askcard .bacts{display:flex;flex-wrap:wrap;gap:var(--space-150)}
+.cblock{display:flex;flex-direction:column;gap:var(--space-200);padding-top:var(--space-300);border-top:1px solid var(--color-border-default)}
+.contacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-300)}
+.contacts .ct{display:flex;flex-direction:column;gap:2px;font-size:16px;line-height:24px;min-width:0}
+.contacts .ct .l{font-size:12px;line-height:16px;color:var(--color-text-secondary)}
+.contacts .ct .sec{font-size:14px;line-height:20px;color:var(--color-text-secondary)}
+.contacts .ct a{color:var(--color-text-link);text-decoration:none}
+
+/* Страница темы: карточки статей (как карточки услуг) */
+.qlist{background:var(--color-bg-surface);border-radius:var(--radius-200);padding:var(--space-100) var(--space-300);display:flex;flex-direction:column}
+.qlist .qrow{display:flex;align-items:center;justify-content:space-between;gap:var(--space-200);border:0;background:none;padding:var(--space-200) 0;border-bottom:1px solid var(--color-border-disabled);font-size:16px;line-height:24px;color:var(--color-text-primary);text-align:left;width:100%}
+.qlist .qrow:last-child{border-bottom:0}
+.qlist .qrow:hover{color:var(--color-text-link)}
+.qlist .qrow .ico{color:var(--color-text-tertiary);flex:none}
+.acards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-300)}
+.acard{background:var(--color-bg-surface);border:0;border-radius:var(--radius-200);padding:var(--space-300);display:flex;flex-direction:column;gap:var(--space-100);min-height:184px;text-align:left}
+.acard:hover{box-shadow:var(--shadow-sm)}
+.acard .caption{margin-top:auto;padding-top:var(--space-150)}
+
+/* Пустое состояние / ошибка */
+.empty{display:flex;flex-direction:column;align-items:center;gap:var(--space-150);padding:var(--space-600) var(--space-300);text-align:center}
+.empty .eic{width:56px;height:56px;border-radius:var(--radius-200);background:var(--color-bg-hover);display:grid;place-items:center;color:var(--color-text-secondary);margin-bottom:var(--space-100)}
+.empty .acts{display:flex;gap:var(--space-100);margin-top:var(--space-100)}
+
+/* Реестр «Мои обращения» */
+.reg{padding:var(--space-300);display:flex;flex-direction:column;gap:var(--space-200)}
+.reg-head{display:flex;justify-content:space-between;align-items:center;gap:var(--space-200)}
+.reg-bar{display:flex;flex-direction:column;gap:var(--space-200)}
+.tabs{display:flex;gap:var(--space-300);border-bottom:1px solid var(--color-border-default)}
+.tabs button{border:0;background:none;height:48px;padding:0 var(--space-100);color:var(--color-text-secondary);font-size:16px;line-height:24px;font-weight:500;display:flex;gap:6px;align-items:center;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button:hover{color:var(--color-text-primary)}
+.tabs button.on{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+.tabs .cnt{font-size:12px;line-height:16px;color:var(--color-text-secondary)}
+.reg-tools{display:flex;justify-content:flex-end;gap:var(--space-100)}
+.treg-h,.trow{display:grid;grid-template-columns:120px minmax(0,1fr) 240px 160px 140px 140px 40px;gap:var(--space-200);align-items:center}
+.treg-h{padding:0 var(--space-200);font-size:12px;line-height:16px;color:var(--color-text-secondary)}
+.treg-h button{border:0;background:none;padding:8px 0;font:inherit;color:inherit;display:inline-flex;align-items:center;gap:6px;text-align:left}
+.treg-h button .ico{width:14px;height:14px;opacity:.7}
+.treg-h button:hover,.treg-h button.on{color:var(--color-text-primary)}
+.treg{display:flex;flex-direction:column;gap:var(--space-100)}
+.trow{background:var(--color-bg-subtle);border-radius:var(--radius-200);padding:var(--space-200);font-size:14px;line-height:20px;cursor:pointer}
+.trow:hover{background:var(--color-bg-hover)}
+.trow .subj{font-size:16px;line-height:24px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.trow .subj b{font-weight:400;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.trow .subj.unread b{font-weight:600}
+.trow .lnk{font-size:16px;line-height:24px}
+.trow .num{white-space:nowrap}
+.trow .sec{color:var(--color-text-secondary)}
+.trow .end{display:flex;justify-content:flex-end;align-items:center;color:var(--color-text-tertiary)}
+.rmwrap{position:relative;display:flex;justify-content:flex-end}
+.rmwrap .btn.icon{width:32px;height:32px;padding:0}
+.pop{display:none;position:absolute;right:0;top:36px;z-index:10;min-width:212px;background:var(--color-bg-surface);border:1px solid var(--color-border-default);border-radius:var(--radius-125);box-shadow:var(--shadow-sm);padding:4px;flex-direction:column}
+.rmwrap.open .pop{display:flex}
+.pop button{border:0;background:none;height:32px;padding:0 var(--space-150);text-align:left;border-radius:var(--radius-100);font-size:14px;line-height:20px;color:var(--color-text-primary)}
+.pop button:hover{background:var(--color-bg-hover)}
+
+/* ===== Новое обращение: лейаут документа (document-page.md) — шапка и футер с действиями прибиты, скроллится середина ===== */
+.page.fit{height:100%;padding-bottom:0;gap:var(--space-150)}
+.fdoc{background:var(--color-bg-surface);border-radius:var(--radius-200);display:flex;flex-direction:column;flex:0 1 auto;min-height:0;overflow:hidden}
+.fdoc-head{flex:none;padding:var(--space-300);border-bottom:1px solid var(--color-border-default)}
+.fdoc-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:var(--space-300);scrollbar-width:none}
+.fdoc-body::-webkit-scrollbar{display:none}
+.fcontent{width:var(--size-form-max);max-width:100%;display:flex;flex-direction:column;gap:var(--space-300)}
+.block{display:flex;flex-direction:column;gap:var(--space-200)}
+.block.stroke{border:1px solid var(--color-border-default);border-radius:var(--radius-150);padding:var(--space-300)}
+.block .bh{display:flex;flex-direction:column;gap:4px}
+.frow{display:flex;gap:var(--space-200);align-items:flex-start}
+.w23{width:var(--size-field-two-thirds)}.w13{width:var(--size-field-third)}
+.fdoc-foot{flex:none;border-top:1px solid var(--color-border-default);padding:var(--space-300);display:flex;justify-content:space-between;background:var(--color-bg-surface)}
+.fdoc-foot .g{display:flex;gap:var(--space-200)}
+/* Радио (как в FLOW-002) */
+.rgroup{display:flex;gap:var(--space-300);flex-wrap:wrap}
+.rb{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:16px;line-height:24px;font-weight:500}
+.rb input{appearance:none;width:20px;height:20px;margin:2px 0 0;flex:none;border:1.5px solid var(--color-text-primary);border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--color-bg-surface)}
+.rb input:checked::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--color-action-primary-bg)}
+.rb .rt{display:flex;flex-direction:column;gap:2px}
+.rb .rt .caption{font-weight:400}
+.field.err .rb input{border-color:var(--color-status-error)}
+.opt{color:var(--color-text-tertiary)}
+/* Описание и файлы = первое сообщение в чате обращения: подсветка цветом своего сообщения в чате */
+.hint-c:empty{display:none}
+/* Upload v3 Small — как в FLOW-001/002 */
+.drop{border:1px dashed var(--color-border-strong);border-radius:var(--radius-200);padding:10px var(--space-200);display:flex;gap:var(--space-150);align-items:center;cursor:pointer;background:var(--color-bg-surface);max-width:var(--size-field-two-thirds);text-align:left;font:inherit;color:inherit}
+.drop:hover{background:var(--color-bg-subtle)}
+.drop .ico{color:var(--color-text-secondary)}
+.drop .dt{display:flex;flex-direction:column;gap:2px}
+.drop .dt b{font-size:14px;line-height:20px;font-weight:500}
+.drop:disabled{cursor:not-allowed;opacity:.6}
+.files{display:flex;flex-direction:column;gap:var(--space-100)}
+.file{border:1px solid var(--color-border-default);border-radius:var(--radius-150);padding:10px var(--space-200);display:flex;gap:var(--space-150);align-items:center}
+.file .m{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+
+/* ===== Карточка обращения: контейнер как у просмотра документа ===== */
+.doc{background:var(--color-bg-surface);border-radius:var(--radius-200);display:flex;flex-direction:column;height:calc(var(--frame-h) - 72px - 32px - 32px);min-height:560px;overflow:hidden}
+.doc-head{flex:none;padding:var(--space-300) var(--space-300) var(--space-200);display:flex;gap:var(--space-300);align-items:flex-start;border-bottom:1px solid var(--color-border-default)}
+.doc-head .t{flex:1;display:flex;flex-direction:column;gap:var(--space-100);min-width:0}
+.meta{display:flex;align-items:center;gap:var(--space-200);font-size:14px;line-height:20px;color:var(--color-text-secondary)}
+.tk-main{flex:1 1 auto;min-height:0;display:flex}
+.tk-chat{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;min-height:0}
+.tk-side{width:320px;flex:none;padding:var(--space-300);border-left:1px solid var(--color-border-default);overflow-y:auto;display:flex;flex-direction:column;gap:var(--space-200)}
+.attr{display:flex;flex-direction:column;gap:4px;min-width:0}
+.attr .l{font-size:12px;line-height:16px;color:var(--color-text-secondary)}
+.attr .v{font-size:16px;line-height:24px;overflow-wrap:anywhere}
+.attr .v.sm{font-size:14px;line-height:20px}
+.attr .v a{color:var(--color-text-link);text-decoration:none}
+.side-grp{display:flex;flex-direction:column;gap:var(--space-200);padding-bottom:var(--space-200);border-bottom:1px solid var(--color-border-disabled)}
+.side-grp:last-child{border-bottom:0;padding-bottom:0}
+.side-grp>b{font-size:14px;line-height:20px;font-weight:500}
+
+/* ===== Chat (DEC-004, черновик) — design-system/components/chat.md ===== */
+.chat-feed{flex:1 1 auto;min-height:0;overflow-y:auto;padding:var(--space-300);display:flex;flex-direction:column;gap:var(--space-200);scrollbar-width:none}
+.msg{display:flex;gap:var(--space-150);max-width:min(760px,100%);align-self:flex-start}
+.msg .mb{display:flex;flex-direction:column;gap:4px;min-width:0}
+.msg .mh{display:flex;align-items:baseline;gap:var(--space-100);font-size:14px;line-height:20px;font-weight:500}
+.msg .mh .time{font-size:12px;line-height:16px;font-weight:400;color:var(--color-text-tertiary)}
+/* Входящие (ассистент, специалист) — текстом без пузыря; исходящие — серый пузырь справа */
+.msg .bubble{font-size:16px;line-height:24px;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:var(--space-100)}
+.msg .bubble ol,.msg .bubble ul{margin:0;padding-left:22px}
+.msg.out{align-self:flex-end;max-width:min(560px,80%)}
+.msg.out .bubble{background:var(--color-chat-bubble-out);border-radius:var(--radius-200);padding:10px 16px}
+.msg .meta-out{display:flex;justify-content:flex-end;align-items:center;gap:4px;font-size:12px;line-height:16px;color:var(--color-text-tertiary)}
+.msg.sending .bubble{opacity:.6}
+.msg.failed .bubble{box-shadow:inset 0 0 0 1px var(--color-status-error-border)}
+.msg.failed .meta-out{color:var(--color-text-error)}
+.msg .acts{display:flex;flex-wrap:wrap;gap:var(--space-100);margin-top:4px}
+.att{display:flex;align-items:center;gap:var(--space-100);padding:6px 10px;border:1px solid var(--color-border-default);border-radius:var(--radius-100);background:var(--color-bg-surface);font-size:14px;line-height:20px;max-width:320px;text-decoration:none;color:inherit}
+.att .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--color-text-link)}
+.att .s{color:var(--color-text-tertiary);font-size:12px;white-space:nowrap}
+.rate{display:flex;align-items:center;gap:var(--space-100);font-size:12px;line-height:16px;color:var(--color-text-secondary)}
+/* Служебные строки — тихий текст по центру, без линий */
+.evt{align-self:center;font-size:12px;line-height:16px;color:var(--color-text-tertiary);text-align:center;padding:2px 0}
+.evt b{font-weight:500;color:var(--color-text-secondary)}
+.evt.st{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+.evt.st .status{height:20px;padding:0 6px}
+/* Подтверждение решения и оценка специалиста — ПРЕДЛОЖЕНИЕ (DEC-004, ревизия 13) */
+.qcard{align-self:center;width:100%;max-width:520px;border:1px solid var(--color-border-default);border-radius:var(--radius-200);padding:var(--space-300);display:flex;flex-direction:column;align-items:center;gap:var(--space-150);text-align:center;background:var(--color-bg-surface)}
+.qcard .qic{width:48px;height:48px;border-radius:var(--radius-full);display:grid;place-items:center;background:var(--color-status-success-bg);color:var(--color-status-success)}
+.qcard .av{width:56px;height:56px;font-size:18px}
+.qcard .sec{color:var(--color-text-secondary)}
+.qcard .acts{display:flex;gap:var(--space-100);justify-content:center;margin-top:var(--space-50)}
+.rate-modal{width:520px}
+.rate-body{display:flex;flex-direction:column;align-items:center;gap:var(--space-150);text-align:center}
+.rate-body .input.ta{width:100%;text-align:left}.rate-body .input.ta textarea{min-height:72px}
+.rate-body .chips{justify-content:center}.rate-body .chip.on{background:var(--color-text-primary);color:var(--color-text-inverse)}
+.rate-body .sec{color:var(--color-text-secondary)}
+.qcard.done{gap:var(--space-100);padding:var(--space-200) var(--space-300)}
+.stars{display:flex;gap:4px}
+.star{width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;border-radius:var(--radius-100);color:var(--color-border-default);cursor:pointer;transition:transform .12s}
+.star:hover{transform:scale(1.12)}
+.star.on{color:var(--color-rating-star)}
+.star svg{width:36px;height:36px;fill:currentColor;stroke:none}
+.stars.ro .star{width:24px;height:24px;cursor:default}.stars.ro .star:hover{transform:none}.stars.ro .star svg{width:20px;height:20px}
+.slabel{font-size:14px;line-height:20px;font-weight:500;min-height:20px}
+.qcard .chips{justify-content:center}
+.qcard .chip.on{background:var(--color-text-primary);color:var(--color-text-inverse)}
+.qcard .input.ta{width:100%;text-align:left}.qcard .input.ta textarea{min-height:72px}
+.closedbar{display:flex;align-items:center;justify-content:center;gap:var(--space-100);font-size:14px;line-height:20px;color:var(--color-text-secondary);padding:var(--space-200) var(--space-300);border-top:1px solid var(--color-border-default)}
+.evt.day{color:var(--color-text-secondary);font-weight:500;padding-top:var(--space-100)}
+.typing{display:inline-flex;gap:4px;padding:4px 0}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--color-text-tertiary);animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
+.tk-chat .composer{border-top:0;padding:var(--space-100) var(--space-300) var(--space-300)}
+.crow .cbox .btn.tertiary{margin-left:-4px;color:var(--color-text-secondary);align-self:center}
+.composer{flex:none;padding:var(--space-200) var(--space-300);display:flex;flex-direction:column;gap:var(--space-100);border-top:1px solid var(--color-border-default);background:var(--color-bg-surface)}
+.cbox{display:flex;align-items:flex-end;gap:var(--space-100);border:1px solid var(--color-border-default);border-radius:var(--radius-125);padding:4px 4px 4px 12px;background:var(--color-bg-surface)}
+.cbox:focus-within{border-color:var(--color-border-strong)}
+.cbox textarea{flex:1;border:0;outline:0;resize:none;font:inherit;font-size:16px;line-height:24px;padding:4px 0;max-height:144px;min-height:32px;background:none}
+.cbox.dis{background:var(--color-bg-disabled);border-color:var(--color-border-disabled)}
+.cfiles{display:flex;flex-wrap:wrap;gap:var(--space-100)}
+
+/* Ждут вашего ответа — Alert info + статус */
+.need{display:flex;flex-direction:column;gap:var(--space-100)}
+.need .alert{align-items:flex-start}
+.need .alert .tx{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.need .alert .tx .ttl{font-size:16px;line-height:24px}
+.need .alert .tx .lnk{margin-top:var(--space-150);font-size:14px;line-height:20px;align-self:flex-start}
+.need .alert .tx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ===== Ассистент — оверлей под шапкой, один диалог без истории (DEC-004, ревизия 8) ===== */
+.aio{position:absolute;top:72px;left:0;right:0;bottom:0;z-index:20;background:var(--color-bg-surface);display:flex;flex-direction:column;--col:720px}
+.aio-x{position:absolute;top:var(--space-300);right:var(--space-300);z-index:1;height:24px}
+.aio .chat-feed{padding:var(--space-400) max(var(--space-300),calc((100% - var(--col))/2)) var(--space-200);gap:var(--space-300)}
+.aio .composer{border-top:0;padding:var(--space-100) max(var(--space-300),calc((100% - var(--col))/2)) var(--space-300)}
+.crow{display:flex;gap:var(--space-100);align-items:flex-end}
+.crow .cbox{flex:1;min-height:48px;padding:7px 12px;border-radius:var(--radius-150)}
+.crow>.btn.icon{width:48px;height:48px;border-radius:var(--radius-150)}
+.aio.is-empty{justify-content:center}
+.aio.is-empty .chat-feed{flex:none;overflow:visible;padding-bottom:var(--space-100)}
+.hello{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-150)}
+.hello .chips{margin-top:var(--space-100)}
+.hello .chip{background:var(--color-bg-surface);border:1px solid var(--color-border-default);color:var(--color-text-primary);font-weight:400}
+.hello .chip:hover{background:var(--color-bg-hover)}
+/* Ответ ассистента: текст во всю колонку, ссылки на статьи, действия */
+.msg.ai{max-width:100%}
+.srcs{margin-top:var(--space-150);display:flex;flex-direction:column;gap:var(--space-100)}
+.srcs-g{display:flex;flex-wrap:wrap;gap:var(--space-100)}
+/* источник — компактная плашка: название статьи в одну строку (DEC-006, рев. 16) */
+.src{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px var(--space-150);border-radius:var(--radius-150);background:var(--color-bg-page);font-size:14px;line-height:20px;color:var(--color-text-primary);text-decoration:none;white-space:nowrap}
+.src .ico{flex:none;color:var(--color-text-secondary)}
+.src span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.src:hover{background:var(--color-bg-muted)}
+.tools{display:flex;gap:4px;margin-top:var(--space-50)}
+.tool{width:32px;height:32px;border:0;background:none;border-radius:var(--radius-100);display:grid;place-items:center;color:var(--color-text-secondary)}
+.tool:hover{background:var(--color-bg-hover)}
+.tool.on{background:var(--color-bg-hover);color:var(--color-text-primary)}
+
+/* ===== Статья помощи: текст + действия + ссылки ===== */
+.art-wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--space-300);align-items:start}
+.art-wrap>aside{position:sticky;top:var(--space-200)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-200);padding:var(--space-200) 0;border-top:1px solid var(--color-border-disabled);border-bottom:1px solid var(--color-border-disabled)}
+.art{padding:var(--space-300)}.art .art-body{max-width:800px}
+.art-body{max-width:760px;display:flex;flex-direction:column;gap:var(--space-300)}
+.art-body h2{margin-top:var(--space-100)}
+.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:var(--space-300)}
+.steps li{padding-left:var(--space-100)}
+.steps li::marker{font-weight:600}
+.steps .sb{display:flex;flex-direction:column;gap:4px;font-size:16px;line-height:24px}
+.steps .sb b{font-weight:600}
+.steps .acts{display:flex;flex-wrap:wrap;gap:var(--space-200);margin-top:var(--space-50)}
+.steps .acts .lnk .ico{width:16px;height:16px}
+.art-body ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:var(--space-100)}
+.art-foot{display:flex;align-items:center;gap:var(--space-100);padding-top:var(--space-300);border-top:1px solid var(--color-border-default);font-size:14px;line-height:20px;color:var(--color-text-secondary)}
+.side-card{display:flex;flex-direction:column;gap:var(--space-150)}
+.side-card .acts{display:flex;flex-direction:column;gap:var(--space-100);margin-top:var(--space-50)}
+
+/* Модалка, тост */
+/* TODO: уточнить в Pixso цвет затемнения под модалкой — токена нет (как в FLOW-002) */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:30}
+.overlay.show{display:flex}
+.modal{background:var(--color-bg-surface);border-radius:var(--radius-300);padding:var(--space-300);width:480px;display:flex;flex-direction:column;gap:var(--space-300);box-shadow:var(--shadow-lg)}
+.modal .mh{display:flex;justify-content:space-between;gap:var(--space-200)}
+.modal .mf{display:flex;justify-content:flex-end;gap:var(--space-150)}
+.x{border:0;background:none;color:var(--color-text-secondary);padding:0;height:24px}
+.toast{position:fixed;top:calc(72px + var(--space-400));right:var(--space-400);width:420px;background:var(--color-bg-surface);border-radius:var(--radius-200);box-shadow:var(--shadow-lg);padding:var(--space-200);display:none;gap:var(--space-150);z-index:35;border-left:6px solid var(--color-status-success)}
+.toast.show{display:flex}.toast.err{border-left-color:var(--color-status-error)}
+.toast .tb{flex:1;display:flex;flex-direction:column;gap:4px}
+.toast.info{border-left-color:var(--color-status-info)}
+
+/* Демо-панель (не часть интерфейса) */
+.demo{position:fixed;left:8px;bottom:72px;z-index:40;background:var(--color-bg-surface);border:1px dashed var(--color-border-strong);border-radius:var(--radius-100);padding:var(--space-150);font-size:12px;line-height:16px;width:72px;box-shadow:var(--shadow-md)}
+.demo[open]{width:280px}
+.demo summary{cursor:pointer;list-style:none;font-weight:600}
+.demo .dg{display:flex;flex-direction:column;gap:6px;margin-top:var(--space-150)}
+.demo label{display:flex;gap:6px;align-items:center}
+.demo select,.demo button{font:inherit;font-size:12px;line-height:16px;color:var(--color-text-primary);background:var(--color-bg-surface);border:1px solid var(--color-border-default);border-radius:var(--radius-100);padding:6px var(--space-100)}.demo label:has(select){justify-content:space-between}.demo select{flex:1;min-width:0;max-width:170px}.demo button{cursor:pointer}.demo button:hover{background:var(--color-bg-hover)}.demo .ter{color:var(--color-text-secondary)}
+
+/* ===== Креативный вариант: чат-ферст (DEC-005, ревизия 3). Сообщения, события, поле ввода, оценка — из chat.md ===== */
+.banner .bt .btn{align-self:flex-start;margin-top:var(--space-200)}
+/* Вход-поле (демо): заголовок, подзаголовок и поле по центру страницы, без карточки */
+.hero-field{display:flex;flex-direction:column;align-items:center;gap:var(--space-150);text-align:center;padding:var(--space-600) 0 var(--space-300)}
+.hero-field p{max-width:640px}
+.askfield{margin-top:var(--space-200);max-width:720px;width:100%;display:flex;align-items:center;gap:var(--space-100);height:56px;padding:0 var(--space-200);border:1px solid var(--color-border-default);border-radius:var(--radius-150);background:var(--color-bg-surface);text-align:left;font-size:16px;line-height:24px;color:var(--color-text-tertiary)}
+.askfield:hover{border-color:var(--color-border-strong)}
+.askfield>span{flex:1}
+.askfield .ico{color:var(--color-text-secondary)}
+.recent{display:flex;align-items:center;gap:var(--space-200);background:var(--color-bg-surface);border:0;border-radius:var(--radius-200);padding:var(--space-200) var(--space-300);width:100%;text-align:left}
+.recent:hover{box-shadow:var(--shadow-sm)}
+.recent .t{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.recent .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent.new .t b{font-weight:700}
+.tcard button.ql{cursor:pointer}
+/* Разговор — оверлей под шапкой, без крошек; закрытие крестиком. Справа может открыться статья */
+.ov{position:absolute;top:72px;left:0;right:0;bottom:0;z-index:20;background:var(--color-bg-page);display:flex} /* фон как у главной — поле в чате и на главной одно и то же (DEC-006, рев. 22) */
+/* Чат: поле и диалог — колонка 900 по центру контейнера 1174; со статьёй колонка уходит к левому краю контейнера (DEC-006, рев. 13) */
+.ov-body{padding:0 var(--space-400);justify-content:center}
+.ov-chat{flex:0 1 900px;min-width:0;display:flex;flex-direction:column;position:relative}
+.ov.side-open .ov-body{justify-content:flex-start}
+.ov.side-open .ov-chat{flex:none;width:560px;margin-right:var(--space-300)}
+.ov-chat .chat-feed{padding:var(--space-400) 0 var(--space-200);gap:var(--space-300)}
+/* сообщения всегда у поля, в том числе при первом входе */
+.ov-chat .chat-feed>:first-child{margin-top:auto}
+.ov-chat .composer{border-top:0;padding:var(--space-100) 0 var(--space-300)}
+.ov-chat .crow .cbox{min-height:48px;align-items:center;padding:0 var(--space-200);border:0;border-radius:var(--radius-150)}
+.ov-chat .cbox textarea{font-size:16px;line-height:24px;padding:0}
+.ov-chat .crow>.btn.icon{width:48px;height:48px}
+.ov-x{height:24px}
+/* Открытие чата: поле с главной опускается вниз в строку ввода, чат проявляется (DEC-006, рев. 12) */
+/* 1) экран белеет, 2) поле опускается, 3) сообщения снизу вверх, 4) чипы слева направо — тайминги в openChat (DEC-006, рев. 18) */
+.ov.opening,.ov.opening .composer{animation:ovbg .35s ease both}
+.ov .composer{background:transparent}.ov .av.ai{background:var(--color-bg-surface)}.ov .src{background:var(--color-bg-chip)}.ov .src:hover{background:var(--color-bg-chip-hover)}
+@keyframes ovbg{from{background-color:transparent}to{background-color:var(--color-bg-page)}}
+@keyframes ovin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ov.opening,.ov.opening *{animation:none!important}}
+.ov{flex-direction:column}
+/* Вёрстка чата — как в «Только чат» (DEC-007, рев. 4 и 6) */
+.ov>.ov-h{height:auto;padding-top:var(--space-300);padding-bottom:var(--space-300);border-bottom:1px solid var(--color-border-default);margin-bottom:0}
+.ov-chat .chat-feed{gap:var(--space-300);padding-top:var(--space-300);-webkit-mask-image:linear-gradient(to bottom,transparent 0,black var(--space-300));mask-image:linear-gradient(to bottom,transparent 0,black var(--space-300))}
+.ov-chat .evt.day{padding:0}
+.ov-chat .msg .mb{gap:var(--space-100)}
+.ov-chat .msg .bubble{font-size:16px;line-height:24px}
+.ov-chat .msg .meta-in{font-size:12px;line-height:16px;color:var(--color-text-tertiary)}
+.ov-chat .msg.out .bubble{padding:var(--space-150) var(--space-200);border-radius:var(--radius-200) var(--radius-200) var(--radius-100) var(--radius-200)}
+/* у специалиста бабла нет (DEC-006, рев. 16) */.ov-body{flex:1;min-height:0;display:flex}
+.ov-h{flex:none;display:flex;align-items:center;justify-content:space-between;gap:var(--space-200);height:64px;padding:0 var(--space-400);border-bottom:1px solid var(--color-border-default)}
+.av.ai{background:var(--color-bg-hover);color:var(--color-text-primary)}
+.msg .bubble p{margin:0}
+.msg .bubble a.lnk{display:inline}
+/* Ход мысли — текстом: шаги со спиннером, потом сворачиваются в строку */
+.think{display:flex;align-items:center;gap:var(--space-100);font-size:14px;line-height:20px;color:var(--color-text-secondary)}
+.think .spin{margin-top:0}
+.think summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.think summary::-webkit-details-marker{display:none}
+.think[open] summary .ico{transform:rotate(180deg)}
+.think ol{list-style:none;margin:var(--space-100) 0 0;padding:0 0 0 var(--space-150);border-left:1px solid var(--color-border-default);display:flex;flex-direction:column;gap:4px}
+.think li{display:flex;gap:var(--space-100);align-items:flex-start}
+.think li .ico{margin-top:2px;color:var(--color-status-success)}
+.spin{width:14px;height:14px;margin-top:3px;border-radius:50%;border:2px solid var(--color-border-default);border-top-color:var(--color-text-secondary);animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fade{animation:fade .2s ease-out}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+/* Продолжения под ответом — текстовые ссылки */
+.next{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-150);margin-top:var(--space-100)}
+/* варианты продолжения — заливные баблы, как быстрые сообщения на главной */
+/* Предложка у поля — как в «Обращениях»: белые чипы с обводкой, одна строка без прокрутки, короткие названия (DEC-006, рев. 15) */
+.sugg{margin:0;flex-wrap:nowrap;overflow:hidden} /* 8 до поля — зазор строки composer; от ленты 24 */
+.sugg .chip{flex:none;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--color-bg-surface);border:1px solid var(--color-border-default);color:var(--color-text-primary);font-weight:400;cursor:pointer}
+.sugg .chip:hover{background:var(--color-bg-hover)}
+.next .chip{min-height:40px;height:auto;padding:var(--space-100) var(--space-200);border:0;border-radius:var(--radius-full);background:var(--color-bg-chip);color:var(--color-text-primary);font-size:16px;line-height:24px;font-weight:400;text-align:left;cursor:pointer}
+.next .chip:hover{background:var(--color-bg-chip-hover)}
+.rate-row{display:flex;align-items:center;gap:var(--space-200);margin-top:4px}
+.rate-row .star{width:36px;height:36px}.rate-row .star svg{width:28px;height:28px}
+.msg.out .stars.ro{display:flex;gap:2px}
+.handed{font-size:14px;line-height:20px;color:var(--color-text-secondary)}
+.handed summary{cursor:pointer;list-style:none;display:inline-flex;gap:6px;align-items:center}
+.handed summary::-webkit-details-marker{display:none}
+.handed ul{margin:var(--space-100) 0 0;padding-left:22px}
+.evt.join{display:flex;align-items:center;justify-content:center;gap:var(--space-100)}
+.evt .av{width:24px;height:24px;font-size:10px}
+.evt .spin{margin-top:0}
+.typing-l{display:flex;align-items:center;gap:var(--space-100);font-size:12px;line-height:16px;color:var(--color-text-tertiary)}
+.qcard.left{align-self:flex-start;align-items:flex-start;text-align:left}
+.qcard.left .acts,.qcard.left .chips{justify-content:flex-start}
+/* Статья или файл — сбоку, как страница частого вопроса */
+.side{flex:1;min-width:0;margin-bottom:var(--space-300);padding-left:var(--space-300);border-left:1px solid var(--color-border-default);display:flex;flex-direction:column;min-height:0}
+.side-h{flex:none;display:flex;gap:var(--space-200);align-items:flex-start;padding:var(--space-300);border-bottom:1px solid var(--color-border-default)}
+.side-h .t{flex:1;display:flex;flex-direction:column;gap:var(--space-50);min-width:0}
+.side-b{flex:1;min-height:0;overflow-y:auto;padding:0 0 var(--space-200);display:flex;flex-direction:column;gap:var(--space-300);scrollbar-width:none}
+.side-b .facts{grid-template-columns:minmax(0,1fr)}
+.side-b ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:var(--space-100)}
+/* Тост с действием — новое сообщение, пока разговор закрыт */
+.toast .tb .lnk{margin-top:var(--space-50);font-size:14px;line-height:20px;align-self:flex-start}
+.toast .av{width:32px;height:32px;font-size:12px}
+
+/* ===== Концепт будущего (DEC-006, ПРЕДЛОЖЕНИЕ): большое поле, под ним «Частые вопросы» и «Статьи по системе», контакты — футером ===== */
+.fut{display:flex;flex-direction:column;gap:var(--space-400);flex:1}
+.acard .caption:first-child{margin-top:0;padding-top:0}
+.fut-main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:56px;padding:var(--space-600) 0} /* блок поля и блоки-входы — по центру высоты; от поля с вариантами до блоков 56 (DEC-006, рев. 12) */
+/* Контентный блок 1174 — поле, блоки и контакты по одной оси (DEC-006, рев.) */
+.fut{--fut-w:900px} /* контейнер 900, контакты — 1174 (DEC-006, рев. 20) */
+.ask-hero{width:100%;max-width:var(--fut-w);align-self:center;display:flex;flex-direction:column;gap:0}
+.ask-hero p{margin-top:var(--space-100)} /* заголовок → описание 8 */
+.ask-hero p{max-width:720px}
+.ask-hero h1{line-height:48px} /* 32/48 по просьбе дизайнера, токена с межстрочным 48 нет */
+.ask-new{display:flex;align-items:center;gap:var(--space-150);width:100%;margin-top:var(--space-300);padding:var(--space-150) var(--space-200);border:0;border-radius:var(--radius-150);background:var(--color-bg-surface);font:inherit;text-align:left;cursor:pointer}
+.ask-new:hover{box-shadow:var(--shadow-sm)}
+.ask-new .an-dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--color-brand-default)}
+.ask-new .an-t{flex:1;min-width:0;font-size:16px;line-height:24px}
+.ask-new .an-t b{font-weight:500}
+.ask-new .an-t span{color:var(--color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ask-new .lnk{flex:none;font-weight:500;font-size:14px;line-height:20px}
+.ask-new:not(.hidden)+.ask-row{margin-top:var(--space-150)}
+/* Иконка главной (рев. 39): 80, мягкое красное свечение под ней, лёгкое подпрыгивание (выключается в демо и при reduced motion) */
+.ask-icw{position:relative;display:block;width:80px;height:80px;margin-bottom:var(--space-300)}
+.ask-icw::after{content:"";position:absolute;left:8px;right:8px;bottom:-10px;height:18px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--color-brand-default) 45%,transparent),transparent);filter:blur(4px);z-index:0}
+.ask-ic{position:relative;z-index:1;display:block;width:80px;height:80px;object-fit:contain}
+.ask-icw.anim .ask-ic{animation:icHop 2.6s ease-in-out infinite}
+.ask-icw.anim::after{animation:icGlow 2.6s ease-in-out infinite}
+@keyframes icHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes icGlow{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.82);opacity:.6}}
+@media (prefers-reduced-motion:reduce){.ask-icw.anim .ask-ic,.ask-icw.anim::after{animation:none}}
+.ask-row{display:flex;gap:var(--space-100);margin-top:var(--space-300)} /* текст → поле 24, поле → кнопка 8 */
+.fut .askfield{margin:0;max-width:none;flex:1;height:48px;border:0;font-size:16px;line-height:24px;padding:0 var(--space-200);border-radius:var(--radius-150)}
+.ask-go.btn.icon{width:48px;height:48px;border-radius:var(--radius-150);flex:none}
+/* Отправить — Solid Brand-Accent (красная), и в чате тоже */
+.ask-go.btn.icon,#send.btn{background:var(--color-brand-default);color:var(--color-text-inverse)}
+/* Быстрые сообщения — заливные «баблы» без обводки по рефу дизайнера: темнее фона страницы, 40, текст 16/24 (DEC-006, рев. 8) */
+.ask-sugg{margin-top:var(--space-100);gap:var(--space-100)} /* до поля 8 (DEC-006, рев. 9) */
+.ask-sugg .chip{height:40px;padding:0 var(--space-200);border:0;border-radius:var(--radius-full);background:var(--color-bg-chip);color:var(--color-text-primary);font-size:16px;line-height:24px;font-weight:400;cursor:pointer}
+.ask-sugg .chip{height:32px;padding:0 var(--space-200);font-size:14px;line-height:20px} /* серые, чуть меньше (DEC-006, рев. 20) */
+.ask-hero .caption{margin-top:calc(-1 * var(--space-100))}
+.sblock{background:var(--color-bg-surface);border-radius:var(--radius-200);padding:var(--space-300);display:flex;flex-direction:column;gap:var(--space-200)}
+.sinp{color:var(--color-text-tertiary)}.sinp input{flex:1;border:0;outline:0;background:none;font:inherit;color:var(--color-text-primary);min-width:0}
+.sinp:focus-within{border-color:var(--color-border-strong)}
+#s-guides .acards{gap:var(--space-200)}
+/* Частые вопросы (рев. 28): группа — белая карточка, вопросы без линий-разделителей, открытый — мягкая подложка */
+.faqs{display:flex;flex-direction:column;gap:var(--space-200)}
+.faqg{gap:var(--space-150)}
+.faqg>h2{padding:0 var(--space-200)}
+.faq{display:flex;flex-direction:column;gap:var(--space-50)}
+.faq details{border-radius:var(--radius-150);transition:background .15s}
+.faq details:not([open]):hover{background:var(--color-bg-hover)}
+.faq details[open]{background:var(--color-bg-subtle)}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:var(--space-200);padding:var(--space-150) var(--space-200);font-size:16px;line-height:24px;border-radius:var(--radius-150)}
+.faq details[open] summary{font-weight:500}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .ico{flex:none;width:20px;height:20px;color:var(--color-text-tertiary);transition:transform .15s}.faq details[open] summary .ico{transform:rotate(180deg)}
+.faq summary:focus-visible{outline:2px solid var(--color-border-focus);outline-offset:2px}
+.faq .fa{padding:0 var(--space-200) var(--space-200);max-width:760px;display:flex;flex-direction:column;gap:var(--space-100);font-size:16px;line-height:24px}
+/* Полезные материалы (рев. 28): карточка = тема со ссылками на материалы, как «Вопросы по темам» в «Обращениях» */
+.mcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-200)}
+.mcard{background:var(--color-bg-surface);border-radius:var(--radius-200);padding:var(--space-300);display:flex;flex-direction:column;gap:var(--space-150);min-height:260px;cursor:pointer}
+.mcard:hover{box-shadow:var(--shadow-sm)}
+.mcard h2{margin-bottom:var(--space-50)}
+.mcard .ql{border:0;background:none;padding:0;text-align:left;font:inherit;font-size:16px;line-height:24px;color:var(--color-text-secondary);cursor:pointer}
+.mcard .ql:hover{color:var(--color-text-primary);text-decoration:underline}
+.mcard .all{margin-top:auto;padding-top:var(--space-200);color:var(--color-text-link);font-weight:500;font-size:16px;line-height:24px;align-self:flex-start}
+.mcard:hover .all{text-decoration:underline}
+/* Материал: контент слева, навигация «Разделы» справа (patterns/document-navigation) */
+/* Шапка по layouts/document-page (рев. 34): контейнер 24/24, надзаголовок → название H5 (4), атрибуты; разделитель; контент 800 + навигация 274 (28 + 24) */
+.matp{padding:var(--space-300);display:flex;flex-direction:column;gap:var(--space-300)}
+.art-head{display:flex;flex-direction:column;gap:4px}
+.eyebrow{font-size:12px;line-height:16px;font-weight:500;letter-spacing:.0075em;text-transform:uppercase;color:var(--color-text-link)}
+.art-head .caption{margin-top:var(--space-50)}
+.divider{height:1px;background:var(--color-border-default)}
+.matp .art-body{max-width:800px}
+/* Частые вопросы статьи — отдельный блок под статьёй */
+.matp-faq{padding:var(--space-300)}
+.matp-faq .art-faq{margin-top:0}
+.matp-body{display:grid;grid-template-columns:minmax(0,1fr) 326px}
+.matp-nav{margin-left:28px;padding-left:var(--space-300);border-left:1px solid var(--color-border-default)}
+/* материал: шапка материала и навигация по теме закреплены, прокручивается текст (DEC-006, рев. 51) */
+/* крошки тоже закреплены; углы карточки при прокрутке держат маски цвета фона (DEC-006, рев. 52) */
+#mat-crumbs{position:sticky;top:0;z-index:3;background:var(--color-bg-page);padding-bottom:var(--space-150);margin-bottom:calc(var(--space-150) * -1)}
+.matp .art-head{position:sticky;top:var(--ch,0px);z-index:2;background:var(--color-bg-surface);margin:calc(var(--space-300) * -1) calc(var(--space-300) * -1) 0;padding:var(--space-300);border-bottom:1px solid var(--color-border-default)}
+.matp .art-head::before,.matp .art-head::after{content:'';position:absolute;top:0;width:var(--radius-200);height:var(--radius-200);pointer-events:none}
+.matp .art-head::before{left:0;background:radial-gradient(circle at 100% 100%,transparent calc(var(--radius-200) - .5px),var(--color-bg-page) var(--radius-200))}
+.matp .art-head::after{right:0;background:radial-gradient(circle at 0 100%,transparent calc(var(--radius-200) - .5px),var(--color-bg-page) var(--radius-200))}
+.matp>.divider{display:none}
+.matp-nav .in{position:sticky;top:calc(var(--ch,0px) + var(--mh,0px) + var(--space-300));display:flex;flex-direction:column;gap:var(--space-50)}
+.matp-nav .t-label-1{padding:0 var(--space-100) var(--space-100)}
+.matp-nav button{border:0;background:none;text-align:left;padding:6px var(--space-100);min-height:32px;border-radius:var(--radius-100);font:inherit;font-size:14px;line-height:20px;color:var(--color-text-primary);cursor:pointer}
+.matp-nav button:hover{background:var(--color-bg-hover)}
+.matp-nav button.on{background:var(--color-bg-hover);font-weight:500}
+.mfig{margin:0;display:flex;flex-direction:column;gap:var(--space-100)}
+/* Схематичный скриншот кабинета — заглушка вместо картинки (только токены) */
+.shot{position:relative;aspect-ratio:2/1;border-radius:var(--radius-150);background:var(--color-bg-page);border:1px solid var(--color-border-default);padding:var(--space-150);display:grid;grid-template-columns:48px minmax(0,1fr);gap:var(--space-150);overflow:hidden;font-size:12px;line-height:16px}
+.shot .sd{background:var(--color-bg-surface);border-radius:var(--radius-100)}
+.shot .mn{background:var(--color-bg-surface);border-radius:var(--radius-100);padding:var(--space-200);display:flex;flex-direction:column;gap:var(--space-100)}
+.shot .tb{display:flex;align-items:center;gap:var(--space-100);margin-bottom:var(--space-100)}
+.shot .ln{height:10px;border-radius:5px;background:var(--color-bg-muted)}
+.shot .row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:var(--space-200);padding:var(--space-100) 0;border-bottom:1px solid var(--color-border-disabled)}
+.shot .bt{margin-left:auto;padding:6px 12px;border-radius:var(--radius-100);background:var(--color-brand-default);color:var(--color-text-inverse);font-weight:500;box-shadow:0 0 0 4px color-mix(in srgb,var(--color-brand-default) 25%,transparent)}
+.shot .dim{position:absolute;inset:0;background:color-mix(in srgb,var(--color-text-primary) 35%,transparent);display:grid;place-items:center}
+.shot .dlg{width:52%;background:var(--color-bg-surface);border-radius:var(--radius-150);padding:var(--space-200);display:flex;flex-direction:column;gap:var(--space-100)}
+.shot .cert{display:flex;align-items:center;gap:var(--space-100);padding:var(--space-100);border-radius:var(--radius-100);border:1px solid var(--color-border-default)}
+.shot .cert.on{border-color:var(--color-brand-default)}
+.shot .rd{width:12px;height:12px;border-radius:50%;border:1px solid var(--color-border-strong);flex:none}.shot .cert.on .rd{border:4px solid var(--color-brand-default)}
+/* Видео: имитация плеера (в прототипе нет настоящего ролика) */
+.mvid{position:relative;border-radius:var(--radius-150);overflow:hidden;background:var(--color-text-primary)}
+.mvid .shot{border:0;border-radius:0;opacity:.55;transition:opacity .2s}
+.mvid.play .shot{opacity:1}
+.mvid .big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;border:0;background:var(--color-bg-surface);color:var(--color-text-primary);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow-sm)}
+.mvid .big .ico{width:28px;height:28px;fill:currentColor;margin-left:3px}
+.mvid.play .big{display:none}
+.mvid .bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:var(--space-150);padding:var(--space-100) var(--space-200);background:color-mix(in srgb,var(--color-text-primary) 70%,transparent);color:var(--color-text-inverse);font-size:12px;line-height:16px}
+.mvid .bar button{border:0;background:none;color:inherit;padding:0;display:grid;place-items:center;cursor:pointer}
+.mvid .bar .ico{width:16px;height:16px;fill:currentColor}
+.mvid .trk{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,var(--color-bg-surface) 30%,transparent);overflow:hidden}
+.mvid .trk i{display:block;height:100%;width:0;background:var(--color-brand-default)}
+.art-body .tcodes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-100)}
+.tcodes li{display:flex;gap:var(--space-150);align-items:baseline}
+.tcodes .lnk{min-width:40px}
+.faqp-ask{display:flex;align-items:center;justify-content:space-between;gap:var(--space-200);padding:var(--space-200) var(--space-300);border-radius:var(--radius-150);background:var(--color-bg-page)}
+.sempty{background:var(--color-bg-surface);border-radius:var(--radius-200);padding:var(--space-300);display:flex;flex-direction:column;gap:var(--space-100);align-items:flex-start}
+.sempty .all{border:0;background:none;padding:var(--space-100) 0 0;font-weight:500;font-size:16px;line-height:24px;display:inline-flex;align-items:center;gap:var(--space-100);color:inherit}
+/* заголовок статьи и действия («Перейти», «Скрыть») — на одном уровне */
+.side-h{height:auto;border:0;align-items:flex-start;justify-content:space-between;gap:var(--space-200);padding:var(--space-400) 0 var(--space-200)}
+.side-h .t{flex:1;display:flex;flex-direction:column;gap:var(--space-50);min-width:0}
+.side-acts{display:flex;gap:var(--space-100);align-items:center;flex:none;margin-top:-2px}
+.fut-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-300);width:100%;max-width:var(--fut-w);align-self:center}
+/* Блок-вход: без обводки, скругление 24, отступы 24, красная плашка 48 с иконкой Lucide, заголовок 20/28, описание 16/24; кликабелен целиком (DEC-006, рев. 7) */
+.fcard{background:var(--color-bg-surface);border:0;border-radius:var(--radius-300);padding:var(--space-300);display:flex;flex-direction:column;gap:var(--space-100);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.fcard:hover{box-shadow:inset 0 0 0 1px var(--color-border-default)}
+.fcard .fic .ico{stroke-width:2}
+.fcard .fic{width:48px;height:48px;border-radius:var(--radius-150);background:var(--color-brand-default);color:var(--color-text-inverse);display:grid;place-items:center;margin-bottom:var(--space-400)}
+.fcard p{flex:1}
+.fcard .fgo{align-self:flex-start;margin-top:var(--space-200);font-weight:500;font-size:16px;line-height:24px;color:var(--color-text-link)}.fcard:hover .fgo{text-decoration:underline}
+.fcard .ql{border:0;background:none;padding:0;text-align:left;font-size:16px;line-height:24px;color:var(--color-text-secondary)}
+.fcard button.ql:hover{color:var(--color-text-primary);text-decoration:underline}
+.fcard .all{margin-top:auto;padding:var(--space-200) 0 0;border:0;background:none;color:inherit;text-align:left;font-weight:500;font-size:16px;line-height:24px;display:inline-flex;align-items:center;gap:var(--space-100);align-self:flex-start}
+.fcard .all:hover{text-decoration:underline}
+/* контакты растянуты по ширине подвала (DEC-006, рев. 53) */
+.ffoot{margin-top:auto;width:100%;max-width:1174px;align-self:center;display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-100) var(--space-300);padding:var(--space-300) 0 0;border-top:1px solid var(--color-border-default);font-size:14px;line-height:20px;color:var(--color-text-secondary)}
+.ffoot b{font-weight:500;color:var(--color-text-primary)}
+.ffoot a{color:var(--color-text-link);text-decoration:none}
+/* Чат (DEC-006, рев. 30): отступы 32 от краёв экрана и от шапки, линии не на всю ширину и высоту; файлы серые; подсказки без обводки */
+.ov{padding:var(--space-400)}
+.ov>.ov-h{padding:0 0 var(--space-300)}
+.ov-body{padding:0}
+.ov-chat .composer{padding-bottom:0}
+.ov .side{margin-bottom:0}
+.ov .side-h{padding-top:var(--space-300)}
+.ov .att{background:var(--color-bg-chip);border:0}
+.ov .sugg .chip{border:0}
+/* Частые вопросы в конце статьи (рев. 33): тот же аккордеон, текст вопроса — по краю текста статьи */
+.art-faq{display:flex;flex-direction:column;gap:var(--space-150);margin-top:var(--space-100)}
+.art-faq .faq{margin:0 calc(var(--space-200) * -1)}
+.ov .qcard{border:0;background:var(--color-bg-surface)} /* блок оценки без обводки (рев. 31) */
+.ov-chat .cbox textarea{min-height:24px} /* текст по центру поля 48 (рев. 31) */
+/* Статья сбоку (рев. 32): чат не сжимается — уезжает к левому краю; граница между чатом и статьёй перетаскивается */
+.ov.side-open .ov-chat{flex:none;width:var(--chat-w,900px);margin-right:0}
+.ov-split{display:none;flex:none;width:var(--space-300);position:relative;cursor:col-resize;touch-action:none;outline:0}
+.ov-split::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;transform:translateX(-50%);background:var(--color-border-default);transition:width .12s,background .12s}
+.ov-split:hover::before,.ov-split.drag::before,.ov-split:focus-visible::before{width:3px;background:var(--color-border-strong)}
+.ov.side-open .ov-split{display:block}
+.ov .side{border-left:0;padding-left:var(--space-150)}
+.ov.resizing{cursor:col-resize;user-select:none}
+/* Поле ввода (рев. 32): выравнивание по низу, скрепка и кнопка всегда внизу; растёт вверх до 3 строк, дальше скролл внутри */
+.ov-chat .crow .cbox{align-items:flex-end;padding:var(--space-150) var(--space-200)}
+.ov-chat .crow .cbox .btn.tertiary{align-self:flex-end;margin:-4px 0 -4px -4px}
+.ov-chat .cbox textarea{max-height:72px;overflow-y:auto}
+
+/* Аватар поддержки: наушники в чёрном кружке (рев. DEC-006, 44) */
+.av.ai,.ov .av.ai{background:var(--color-bg-inverse);color:var(--color-text-inverse)}
+
+/* ===== Главная кабинета — скелетон (DEC-004 рев. 49, DEC-006 рев. 45) ===== */
+.hm{display:flex;flex-direction:column;gap:var(--space-200)}
+.hm-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-200)}
+.hm-card{background:var(--color-bg-surface);border-radius:var(--radius-200);padding:var(--space-300);display:flex;flex-direction:column;gap:var(--space-150)}
+.hm-l{display:block;height:12px;border-radius:6px;background:var(--color-bg-hover)}
+.hm-l.hm-t{height:20px;border-radius:10px;background:var(--color-bg-muted);margin-bottom:var(--space-50)}
+.hm-tr{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:var(--space-300);align-items:center;padding:var(--space-150) 0;border-top:1px solid var(--color-border-disabled)}
+/* ===== Чат в дровере справа (ПРЕДЛОЖЕНИЕ, согласовано дизайнером: DEC-004 рев. 49, DEC-006 рев. 45).
+   Тот же разговор, что и в большом чате: «Развернуть» в заголовке — большой чат, «Свернуть» — обратно в дровер. Ширина 480 — ГИПОТЕЗА (Q-067) ===== */
+.ov-acts{display:flex;align-items:center;gap:var(--space-200)}
+.ov-acts .x{height:24px}
+#ov.dr{left:auto;width:480px;padding:0;background:var(--color-bg-page);box-shadow:var(--shadow-lg)} /* цвета как у большого чата (рев. 50/46) */
+#ov.dr>.ov-h{height:64px;padding:0 var(--space-300);border-bottom:1px solid var(--color-border-default);flex:none}
+#ov.dr .ov-body{padding:0;justify-content:stretch}
+#ov.dr .ov-chat{flex:1 1 auto;width:auto;margin:0}
+#ov.dr .ov-chat .chat-feed{padding:var(--space-300) var(--space-300) var(--space-200)}
+#ov.dr .ov-chat .composer{padding:var(--space-100) var(--space-300) var(--space-300)}
+#ov.dr .ov-split,#ov.dr .side{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-reply" viewBox="0 0 24 24"><path d="M5 5v6a4 4 0 004 4h10M15 11l4 4-4 4"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.86 6.5 19.75l1.05-6.12L3.1 9.3l6.15-.9z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 16 16"><path d="M5 13V3M2.5 5.5L5 3l2.5 2.5M11 3v10M8.5 10.5L11 13l2.5-2.5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-arr" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-hide" viewBox="0 0 24 24"><path d="M6 6l6 6-6 6M12 6l6 6-6 6"/></symbol>
+  <symbol id="i-show" viewBox="0 0 24 24"><path d="M18 6l-6 6 6 6M12 6l-6 6 6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-max" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+  <symbol id="i-min" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-head" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0116 0v2M4 14h3v5H5a1 1 0 01-1-1zM20 14h-3v5h2a1 1 0 001-1z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20h4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a1 1 0 011-1h5l2 2h9a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1z"/></symbol>
+  <symbol id="i-case" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12h18"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-rep" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 8h6M9 12h3M14 15l1.5 1.5L18 14"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0112 0M16 4.5a3.5 3.5 0 010 7M18 14a6 6 0 013 6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><!-- стрелка вправо (DEC-004 рев. 57 / DEC-006 рев. 54) -->
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M20 11.5l-8.2 8.2a5 5 0 01-7.1-7.1l8.5-8.5a3.3 3.3 0 014.7 4.7l-8.5 8.5a1.7 1.7 0 01-2.4-2.4l7.8-7.8"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V8z"/><path d="M14 3v5h5"/></symbol>
+  <symbol id="i-err" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <!-- Lucide: circle-help, file-text -->
+  <symbol id="i-l-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-l-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A16 16 0 014 5a1 1 0 011-1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M3 13h5l1 3h6l1-3h5"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0114-5.3M20 4v5h-5M20 12a8 8 0 01-14 5.3M4 20v-5h5"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></symbol>
+  <symbol id="i-like" viewBox="0 0 24 24"><path d="M7 10v10H4V10zM7 10l4-7a2 2 0 012 2v4h5.5a2 2 0 012 2.3l-1.2 7A2 2 0 0117.3 20H7"/></symbol>
+  <symbol id="i-dislike" viewBox="0 0 24 24"><g transform="rotate(180 12 12)"><path d="M7 10v10H4V10zM7 10l4-7a2 2 0 012 2v4h5.5a2 2 0 012 2.3l-1.2 7A2 2 0 0117.3 20H7"/></g></symbol>
+</svg>
+
+<div class="app" id="app">
+<div class="toast" id="toast" role="status"><span id="toast-i"></span><div class="tb"><b class="t-label-1" id="toast-t"></b><span class="t-body-2 sec" id="toast-d"></span><button class="lnk hidden" id="toast-a">Открыть разговор</button></div><button class="x" id="toast-x" aria-label="Закрыть"><svg class="ico ico20"><use href="#i-x"/></svg></button></div>
+<header class="header">
+  <div class="logo"><b>MOEX</b><span>Цифровая<br>платформа</span></div>
+  <button class="hsoft">ПАО «Восток-Инвест» <svg class="ico ico20"><use href="#i-chev"/></svg></button>
+  <button class="hsoft"><svg class="ico ico20"><use href="#i-grid"/></svg>Услуги</button>
+  <div class="sp"></div>
+  <button class="hsoft round">RU</button>
+  <button class="hbtn" aria-label="Поиск"><svg class="ico ico24"><use href="#i-search"/></svg></button>
+  <button class="hbtn" id="h-support" aria-label="Помощь" title="Помощь"><svg class="ico ico24"><use href="#i-head"/></svg><span class="dot hidden" id="h-dot"></span></button>
+  <button class="hbtn" aria-label="Уведомления"><svg class="ico ico24"><use href="#i-bell"/></svg></button>
+  <div class="user"><span class="av neutral"><svg class="ico ico24"><use href="#i-user"/></svg></span><span>Орлова Е.С.</span></div>
+</header>
+
+<div class="shell">
+  <nav class="menu mini" id="menu" aria-label="Главное меню">
+    <button data-go="outside" title="Главная"><svg class="ico ico24"><use href="#i-home"/></svg><span>Главная</span></button>
+    <button data-go="outside" title="Документы"><svg class="ico ico24"><use href="#i-folder"/></svg><span>Документы</span></button>
+    <button data-go="outside" title="Услуги"><svg class="ico ico24"><use href="#i-case"/></svg><span>Услуги</span></button>
+    <button data-go="outside" title="Отчеты"><svg class="ico ico24"><use href="#i-list"/></svg><span>Отчеты</span></button>
+    <button data-go="outside" title="Предоставление отчетности"><svg class="ico ico24"><use href="#i-rep"/></svg><span>Предоставление отчетности</span></button>
+    <button data-go="outside" title="Сотрудники"><svg class="ico ico24"><use href="#i-users"/></svg><span>Сотрудники</span></button>
+    <button data-go="outside" title="Финансовые документы"><svg class="ico ico24"><use href="#i-doc"/></svg><span>Финансовые документы</span></button>
+    <div class="grow"></div>
+    <button class="collapse" id="menu-tg" title="Развернуть меню"><svg class="ico ico24"><use href="#i-back"/></svg><span>Свернуть</span></button>
+  </nav>
+
+  <main class="main" id="main">
+
+    <!-- Вне раздела -->
+    <section id="s-outside" class="page hidden">
+      <!-- Главная кабинета — заглушка-скелетон: здесь есть контент, сценарии начинаются отсюда (DEC-004 рев. 49, DEC-006 рев. 45) -->
+      <h1 class="t-h4">Главная</h1>
+      <div class="hm" aria-hidden="true">
+        <div class="hm-row"><div class="hm-card"><i class="hm-l" style="width:40%"></i><i class="hm-l hm-t" style="width:64%"></i><i class="hm-l" style="width:86%"></i><i class="hm-l" style="width:52%"></i></div><div class="hm-card"><i class="hm-l" style="width:40%"></i><i class="hm-l hm-t" style="width:64%"></i><i class="hm-l" style="width:86%"></i><i class="hm-l" style="width:52%"></i></div><div class="hm-card"><i class="hm-l" style="width:40%"></i><i class="hm-l hm-t" style="width:64%"></i><i class="hm-l" style="width:86%"></i><i class="hm-l" style="width:52%"></i></div></div>
+        <div class="hm-card"><i class="hm-l hm-t" style="width:24%"></i><div class="hm-tr"><i class="hm-l" style="width:70%"></i><i class="hm-l"></i><i class="hm-l" style="width:60%"></i><i class="hm-l" style="width:40%"></i></div><div class="hm-tr"><i class="hm-l" style="width:55%"></i><i class="hm-l"></i><i class="hm-l" style="width:60%"></i><i class="hm-l" style="width:40%"></i></div><div class="hm-tr"><i class="hm-l" style="width:80%"></i><i class="hm-l"></i><i class="hm-l" style="width:60%"></i><i class="hm-l" style="width:40%"></i></div><div class="hm-tr"><i class="hm-l" style="width:62%"></i><i class="hm-l"></i><i class="hm-l" style="width:60%"></i><i class="hm-l" style="width:40%"></i></div><div class="hm-tr"><i class="hm-l" style="width:48%"></i><i class="hm-l"></i><i class="hm-l" style="width:60%"></i><i class="hm-l" style="width:40%"></i></div><div class="hm-tr"><i class="hm-l" style="width:74%"></i><i class="hm-l"></i><i class="hm-l" style="width:60%"></i><i class="hm-l" style="width:40%"></i></div></div>
+      </div>
+    </section>
+
+    <!-- Концепт будущего: поддержка = большое поле; под ним два входа в самостоятельное чтение; контакты — футером -->
+    <section id="s-future" class="page" style="padding-bottom:0;min-height:calc(var(--frame-h) - 72px - 32px)">
+      <div class="fut">
+        <div class="fut-main">
+        <div class="ask-hero">
+          <span class="ask-icw anim" id="ask-icw" aria-hidden="true"><img class="ask-ic" src="img/support-headset.webp" width="80" height="80" alt=""></span>
+          <h1 class="t-h3">Чем мы можем помочь вам?</h1>
+          <p class="t-body-1 sec">Поможем разобраться с документами, подписью, доступом и услугами кабинета. Не указывайте в вопросе конфиденциальные данные компании</p>
+          <!-- Новый ответ в чате (рев. 37, ПРЕДЛОЖЕНИЕ): появляется, пока ответ не прочитан -->
+          <button class="ask-new hidden" id="ask-new" data-open-chat><span class="an-dot" aria-hidden="true"></span><span class="an-t"><b>Специалист ответил на ваш вопрос</b></span><span class="lnk">Открыть чат</span></button>
+          <div class="ask-row">
+            <button class="askfield" data-open-chat aria-label="Открыть чат"><svg class="ico ico20"><use href="#i-clip"/></svg><span>Задайте вопрос</span></button>
+            <button class="btn icon primary ask-go" data-open-chat aria-label="Отправить"><svg class="ico ico20"><use href="#i-arr"/></svg></button>
+          </div>
+          <div class="chips ask-sugg" aria-label="Быстрые сообщения"><button class="chip" data-q="Выпуск сертификата Московской Биржи">Выпуск сертификата Московской Биржи</button><button class="chip" data-q="Финансовые рынки">Финансовые рынки</button><button class="chip" data-q="Регистрация клиентов">Регистрация клиентов</button><button class="chip" data-q="Национальная Товарная Биржа">Национальная Товарная Биржа</button></div>
+        </div>
+        <div class="fut-grid">
+          <button class="fcard" data-page="faq"><h2 class="t-h6">Частые вопросы</h2><p class="t-body-1 sec">Короткие ответы на типовые вопросы: подпись, документы, доступ, услуги и отчеты</p><span class="lnk fgo">Перейти</span></button>
+          <button class="fcard" data-page="guides"><h2 class="t-h6">Полезные материалы</h2><p class="t-body-1 sec">Инструкции и видео по разделам кабинета: документы, сотрудники, услуги и отчеты</p><span class="lnk fgo">Перейти</span></button>
+        </div>
+        </div>
+        <footer class="ffoot"><span><b>Почта</b> <a href="#">help@moex.com</a></span><span><b>Телефон</b> <span class="num">+7 495 363-32-32</span></span><span><b>Специалисты на связи</b> Пн–Пт, 09:00–19:00 МСК</span><span><b>Адрес</b> Москва, Большой Кисловский пер., 13</span></footer>
+      </div>
+    </section>
+
+    <!-- Частые вопросы: поиск, слева темы, справа вопросы списком; короткий ответ + «Подробнее в статье» (DEC-006, рев. 23) -->
+    <section id="s-faq" class="page hidden" style="gap:var(--space-200)">
+      <div class="crumbs"><a data-go="home">Помощь</a><span>/</span><span>Частые вопросы</span></div>
+      <h1 class="t-h4">Частые вопросы</h1>
+      <div class="sblock"><label class="input sinp"><svg class="ico ico20"><use href="#i-search"/></svg><input id="faq-q" placeholder="Найти вопрос" aria-label="Найти вопрос"></label><div class="chips" id="faq-nav" aria-label="Темы"></div></div>
+      <div class="faqs" id="faq-main"></div>
+      <div class="sempty hidden" id="faq-empty"><b class="t-subtitle-2">Ничего не нашли</b><span class="t-body-2 sec">Попробуйте другой запрос или спросите в чате</span><button class="all" data-open-chat>Открыть чат <svg class="ico ico20"><use href="#i-arr"/></svg></button></div>
+    </section>
+
+    <!-- Полезные материалы: карточка = тема, внутри ссылки на материалы и «Перейти» (DEC-006, рев. 28) -->
+    <section id="s-guides" class="page hidden" style="gap:var(--space-200)">
+      <div class="crumbs"><a data-go="home">Помощь</a><span>/</span><span>Полезные материалы</span></div>
+      <h1 class="t-h4">Полезные материалы</h1>
+      <div class="sblock"><label class="input sinp"><svg class="ico ico20"><use href="#i-search"/></svg><input id="mat-q" placeholder="Найти материал" aria-label="Найти материал"></label></div>
+      <div class="mcards" id="mat-cards"></div>
+      <div class="sempty hidden" id="mat-empty"><b class="t-subtitle-2">Ничего не нашли</b><span class="t-body-2 sec">Попробуйте другой запрос или спросите в чате</span><button class="all" data-open-chat>Открыть чат <svg class="ico ico20"><use href="#i-arr"/></svg></button></div>
+    </section>
+
+    <!-- Материал: контент + навигация по материалам темы справа (patterns/document-navigation, тип «Разделы») -->
+    <section id="s-guide" class="page hidden" style="gap:var(--space-150)">
+      <div class="crumbs" id="mat-crumbs"></div>
+      <div class="card matp">
+        <div class="art-head"><span class="eyebrow" id="mat-eb"></span><h1 class="t-h5" id="mat-title"></h1><span class="caption" id="mat-cap"></span></div>
+        <div class="divider"></div>
+        <div class="matp-body">
+        <article class="art-body" id="mat-main"></article>
+        <nav class="matp-nav" aria-label="Материалы темы"><div class="in"><b class="t-label-1" id="mat-nav-t"></b><div class="stack" style="gap:var(--space-50)" id="mat-nav"></div></div></nav>
+      </div></div>
+      <div class="card matp-faq" id="mat-faq"></div>
+    </section>
+    <!-- Главная поддержки (варианты «Баннер» и «Поле»): частые вопросы, контакты -->
+    <section id="s-home" class="page hidden" style="gap:var(--space-400)">
+      <div class="stack">
+        <h1 class="t-h4 ptitle">Помощь</h1>
+        <!-- Вход в чат: баннер с кнопкой (по умолчанию) или поле ввода (демо-переключатель) -->
+        <div class="banner" id="entry-banner">
+          <div class="bt">
+            <h2 class="t-h5">Задайте вопрос</h2>
+            <p class="t-body-1 sec">Поможем разобраться с документами, подписью, доступом и услугами — ответим сразу в чате</p>
+            <button class="btn primary" data-open-chat>Открыть чат</button>
+          </div>
+          <div class="ph" aria-hidden="true">Иллюстрация</div>
+        </div>
+        <!-- Вход-поле (демо): без баннера — крупный заголовок и поле по центру, как на справке Revolut -->
+        <div class="hero-field hidden" id="entry-field">
+          <h1 class="t-h3">Задайте вопрос</h1>
+          <p class="t-body-1 sec">Поможем разобраться с документами, подписью, доступом и услугами — ответим сразу в чате</p>
+          <button class="askfield" data-open-chat aria-label="Открыть чат"><span>Напишите вопрос</span><svg class="ico ico20"><use href="#i-send"/></svg></button>
+        </div>
+      </div>
+      <div class="stack">
+        <h2 class="t-h6">Частые вопросы</h2>
+        <div class="topics" id="topics"></div>
+      </div>
+      <div class="reach" id="contacts"></div>
+    </section>
+
+    <!-- Частые вопросы — как в привычном варианте: страница темы и статья, читаются самостоятельно -->
+    <section id="s-topic" class="page hidden">
+      <div class="stack">
+        <div class="crumbs"><a data-go="home">Помощь</a><span>/</span><span>Электронная подпись</span></div>
+        <div class="banner sm"><div class="bt"><h1 class="t-h4">Электронная подпись</h1><p class="t-body-1 sec">Сертификаты, подписание документов и удостоверяющие центры: как продлить и установить сертификат и что делать при ошибках</p></div><div class="ph" aria-hidden="true">Иллюстрация</div></div>
+      </div>
+      <div class="stack"><h2 class="t-h6">Вопросы по теме</h2><div class="acards" id="tp-cards"></div></div>
+      <div class="reach"><div class="askcard"><h2 class="t-h6">Не нашли ответ?</h2><p class="t-body-1 sec">Напишите в чат — ответим сразу, а если нужно, подключим специалиста</p><div class="bacts"><button class="btn primary" data-open-chat>Открыть чат</button></div></div><div data-contacts></div></div>
+    </section>
+    <section id="s-article" class="page hidden">
+      <div class="crumbs"><a data-go="home">Помощь</a><span>/</span><a data-page="topic">Электронная подпись</a><span>/</span><span>Как продлить сертификат электронной подписи</span></div>
+      <div class="art-wrap">
+        <div class="stack">
+        <article class="card art"><div class="art-body">
+          <div class="art-head"><span class="eyebrow">Электронная подпись</span><h1 class="t-h5">Как продлить сертификат электронной подписи</h1><span class="caption">4 мин · Обновлено <span class="num">01.12.2026</span></span></div>
+          <div class="divider"></div>
+          <p class="t-body-1">Сертификат электронной подписи действует ограниченный срок, обычно год. Продлевает его удостоверяющий центр (УЦ), который выдал текущий сертификат. Начните заранее, чтобы не остаться без подписи в день отправки документов.</p>
+          <!-- Сроки и условия — ГИПОТЕЗА (Q-049) -->
+          <div class="facts">
+            <div class="attr"><span class="l">Когда начинать</span><span class="v sm">За 2–3 недели до окончания срока</span></div>
+            <div class="attr"><span class="l">Сколько займёт</span><span class="v sm">15–20 минут ваших действий и 1–3 рабочих дня на выпуск в УЦ</span></div>
+            <div class="attr"><span class="l">Что понадобится</span><span class="v sm">Носитель с текущей подписью и доступ к кабинету УЦ</span></div>
+          </div>
+          <h2 class="t-h6">Что сделать</h2>
+          <ol class="steps">
+            <li><div class="sb"><b>Проверьте срок действия сертификата</b><span class="sec">Срок указан в разделе «Удостоверяющий центр» на вкладке «Сертификаты». Если до окончания меньше месяца — переходите к следующему шагу.</span><div class="acts"><a class="lnk" href="#" data-go="outside">Открыть «Удостоверяющий центр»<svg class="ico"><use href="#i-arr"/></svg></a></div></div></li>
+            <li><div class="sb"><b>Подайте заявление на новый сертификат</b><span class="sec">Обратитесь в удостоверяющий центр, который выдал текущий сертификат. Если подписывать будет другой сотрудник, понадобится доверенность.</span><div class="acts"><a class="lnk" href="#" data-stub>Какие удостоверяющие центры поддерживаются?</a></div></div></li>
+            <li><div class="sb"><b>Установите новый сертификат</b><span class="sec">Когда УЦ выпустит сертификат, установите его в хранилище на компьютере.</span><div class="acts"><a class="lnk" href="#" data-stub><svg class="ico"><use href="#i-doc"/></svg>Инструкция по установке сертификата</a><span class="caption" style="align-self:center">PDF, 860 КБ</span></div></div></li>
+            <li><div class="sb"><b>Подпишите документ новым сертификатом</b><span class="sec">В окне «Подписание» выберите новый сертификат — рядом с ним указан срок действия.</span><div class="acts"><a class="lnk" href="#" data-go="outside">Перейти в «Документы»<svg class="ico"><use href="#i-arr"/></svg></a></div></div></li>
+          </ol>
+          <div class="alert info"><svg class="ico ico20 ai"><use href="#i-info"/></svg><div class="t-body-2">Старый сертификат удалять не обязательно: документы, подписанные им до окончания срока, остаются действительными.</div></div>
+          <h2 class="t-h6">Если что-то пошло не так</h2>
+          <ul class="t-body-1">
+            <li>Ошибка «Сертификат не найден» — <a class="lnk" href="#" data-stub>как исправить</a></li>
+            <li>Нового сертификата нет в окне «Подписание» — проверьте, что носитель подключён, и переустановите сертификат</li>
+            <li>УЦ отклонил заявление — причина указана в кабинете УЦ; исправьте данные и подайте заявление повторно</li>
+          </ul>
+          <div class="art-foot" id="art-rate"></div>
+        </div></article>
+        <div class="card matp-faq" id="art-faq"></div>
+        </div>
+        <!-- Боковые блоки прилипают при прокрутке -->
+        <aside class="stack">
+          <div class="card side-card"><b class="t-label-1">Другие вопросы темы</b>
+            <a class="lnk" href="#" data-stub>Ошибка «Сертификат не найден» при подписании</a>
+            <a class="lnk" href="#" data-stub>Какие удостоверяющие центры поддерживаются?</a>
+            <a class="lnk" href="#" data-stub>Как подписать документ несколькими подписями?</a></div>
+          <div class="card side-card"><b class="t-label-1">Не нашли ответ?</b><span class="t-body-2 sec">Напишите в чат — ответим сразу</span><div class="acts"><button class="btn primary" data-open-chat>Открыть чат</button></div></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Разговор — оверлей под шапкой, без крошек. ИИ по умолчанию, специалист входит в этот же разговор -->
+<div class="ov hidden" id="ov" role="dialog" aria-label="Разговор с поддержкой">
+  <div class="ov-h"><h2 class="t-h6">Чат поддержки</h2><div class="ov-acts"><button class="x" id="ov-size" type="button" aria-label="Развернуть чат" title="Развернуть"><svg class="ico ico24"><use href="#i-max"/></svg></button><button class="x ov-x" id="ov-x" aria-label="Закрыть чат" title="Закрыть"><svg class="ico ico24"><use href="#i-x"/></svg></button></div></div>
+  <div class="ov-body">
+  <div class="ov-chat">
+    <div class="chat-feed" id="feed" aria-live="polite"></div>
+    <form class="composer" id="composer">
+      <div class="chips sugg hidden" id="sugg" aria-label="Варианты сообщений"></div>
+      <div class="crow">
+        <label class="cbox"><button class="btn icon sm tertiary" type="button" data-stub aria-label="Прикрепить файл" title="Прикрепить файл"><svg class="ico ico20"><use href="#i-clip"/></svg></button><textarea id="msg-in" rows="1" placeholder="Задайте вопрос" aria-label="Сообщение"></textarea></label>
+        <button class="btn icon primary" type="submit" id="send" aria-label="Отправить"><svg class="ico ico20"><use href="#i-send"/></svg></button>
+      </div>
+    </form>
+  </div>
+  <div class="ov-split" id="ov-split" role="separator" aria-orientation="vertical" aria-label="Изменить ширину чата" tabindex="0"></div>
+  <aside class="side hidden" id="side" aria-label="Статья"></aside>
+  </div>
+</div>
+</div>
+
+
+<!-- Демо-панель (не часть интерфейса) -->
+<details class="demo"><summary>Демо</summary><div class="dg">
+  <label>Состояние <select autocomplete="off" id="d-state"><option value="default">По умолчанию</option><option value="reply">Есть ответ в чате</option></select></label>
+  <label><input type="checkbox" id="d-anim" checked> Анимация иконки</label>
+  <label><input type="checkbox" id="d-dr" autocomplete="off"> Чат в дровере</label>
+  <button id="d-reset" type="button">Сбросить сценарий</button>
+</div></details>
+
+<script>
+/* масштаб кадра: координаты мыши и getBoundingClientRect — в пикселях окна, стили — в пикселях макета */
+const Z=()=>parseFloat(getComputedStyle(document.querySelector('.app')).zoom)||1;
+/* высота закреплённой шапки материала — отступ для закреплённой навигации */
+new ResizeObserver(([e])=>document.querySelector('.matp').style.setProperty('--mh',e.target.offsetHeight+'px')).observe(document.querySelector('.matp .art-head'));
+new ResizeObserver(([e])=>document.querySelector('#s-guide').style.setProperty('--ch',e.target.offsetHeight+'px')).observe(document.querySelector('#mat-crumbs'));
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let clock;const tm=()=>{clock+=40000;const d=new Date(clock);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const ico=(id,c='ico')=>`<svg class="${c}"><use href="#${id}"/></svg>`;
+const OP={name:'Андрей',full:'Андрей Кузнецов',ini:'АК'};
+const AIAV=`<span class="av sm ai">${ico('i-head','ico ico20')}</span>`, OPAV=`<span class="av sm">${OP.ini}</span>`;
+const S={stage:'start',op:false,busy:false,stop:false,gen:false,unread:0,started:false};
+
+/* ---------- Навигация ---------- */
+const isOpen=()=>!$('#ov').classList.contains('hidden');
+const homeId=()=>'future'; /* старая главная (баннер/поле) больше не показывается — рев. 29 */
+const isDr=()=>isOpen()&&$('#ov').classList.contains('dr');
+let curPage='outside';
+function go(id){if(id==='home')id=homeId();if(!(id==='outside'&&isDr()))closeChat();curPage=id;$$('.page').forEach(p=>p.classList.toggle('hidden',p.id!=='s-'+id));hsOn();updRecent()} /* по кабинету дровер остаётся открытым */
+function hsOn(){$('#h-support').classList.toggle('on',curPage!=='outside'||isOpen())}
+/* Режим чата: dr — дровер справа, big — большой чат; разговор один (DEC-006, рев. 45) */
+function chatMode(m){const a=$('#ov'),b=$('#ov-size'),dr=m==='dr';if(dr)closeSide();a.classList.toggle('dr',dr);
+ b.classList.toggle('hidden',!dr); /* свернуть большой чат нельзя — это отдельный экран (DEC-006, рев. 47) */autosize($('#msg-in'));bottom()} /* высоту поля пересчитываем — пока чат скрыт, она 0 */
+function openChat(m){const ov=$('#ov'),home=m==='dr'?null:$('#s-future .askfield'),was=isOpen();
+ ov.classList.remove('hidden');chatMode(m||'big');hsOn();S.unread=0;updRecent();$('#toast').classList.remove('show');bottom();
+ if(!was&&home&&home.offsetParent&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  const hr=$('#s-future .ask-row'),a=hr.getBoundingClientRect(),row=$('#ov .crow'),b=row.getBoundingClientRect();
+  const ease='cubic-bezier(.2,.7,.2,1)',T1=350,T2=T1+500,rise=[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}];
+  ov.classList.add('opening');hr.style.visibility='hidden';
+  $('#ov .ov-h').animate([{opacity:0},{opacity:1}],{duration:250,delay:T1-100,easing:'ease',fill:'backwards'});
+  row.animate([{width:a.width/Z()+'px',transform:`translate(${(a.left-b.left)/Z()}px,${(a.top-b.top)/Z()}px)`},{width:b.width/Z()+'px',transform:'none'}],{duration:500,delay:T1,easing:ease,fill:'backwards'});
+  const ms=[...feed.children].reverse();ms.forEach((m,i)=>m.animate(rise,{duration:280,delay:T2+Math.min(i,6)*120,easing:ease,fill:'backwards'}));
+  const t3=T2+Math.min(ms.length,7)*120+60;
+  $$('#sugg .chip').forEach((c,k)=>c.animate([{opacity:0,transform:'translateX(-10px)'},{opacity:1,transform:'none'}],{duration:240,delay:t3+k*90,easing:ease,fill:'backwards'}));
+  setTimeout(()=>{ov.classList.remove('opening');hr.style.visibility=''},T1+60)}
+ setTimeout(()=>$('#msg-in').focus(),0)}
+function closeChat(anim){const ov=$('#ov');if(ov.classList.contains('hidden'))return;
+ const hr=$('#s-future .ask-row'),row=$('#ov .crow');
+ const done=()=>{ov.getAnimations({subtree:true}).forEach(a=>a.cancel());ov.classList.add('hidden');ov.classList.remove('closing');if(hr)hr.style.visibility='';closeSide();updRecent();hsOn()};
+ if(anim===true&&!ov.classList.contains('dr')&&hr&&hr.offsetParent&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  /* закрытие — зеркало открытия: всё, кроме поля, гаснет, поле поднимается на главную, экран проясняется (DEC-006, рев. 21) */
+  const a=hr.getBoundingClientRect(),b=row.getBoundingClientRect(),ease='cubic-bezier(.4,0,.2,1)';
+  ov.classList.add('closing');hr.style.visibility='hidden';
+  $$('#ov .ov-h,#ov .chat-feed,#ov #sugg,#ov #side').forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease',fill:'forwards'}));
+  row.animate([{width:b.width/Z()+'px',transform:'none'},{width:a.width/Z()+'px',transform:`translate(${(a.left-b.left)/Z()}px,${(a.top-b.top)/Z()}px)`}],{duration:450,delay:150,easing:ease,fill:'forwards'});
+  ov.animate([{backgroundColor:'var(--color-bg-page)'},{backgroundColor:'transparent'}],{duration:300,delay:300,easing:'ease',fill:'forwards'});
+  setTimeout(done,620)}
+ else done()}
+/* Крестик: дровер просто закрывается; большой чат — на главную поддержки (рев. 46) */
+function closeX(){if($('#ov').classList.contains('dr'))closeChat();else if(curPage===homeId())closeChat(true);else go('home')}
+$('#ov-x').onclick=closeX;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()){if(!$('#side').classList.contains('hidden'))closeSide();else closeX()}});
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){e.preventDefault();if(g.dataset.go==='home'&&S.unread&&g.closest('#s-outside'))toChat();else go(g.dataset.go);return}
+ const pg=e.target.closest('[data-page]');if(pg){e.preventDefault();go(pg.dataset.page);$('#main').scrollTop=0;return}
+ if(e.target.closest('[data-open-chat]')){openChat();return}
+ const a=e.target.closest('[data-art]');if(a){e.preventDefault();openSide(a.dataset.art);return}
+ if(e.target.closest('[data-stub]')){e.preventDefault();toast('В прототипе не реализовано');return}
+ const q=e.target.closest('[data-q]');if(q){e.preventDefault();ask(q.dataset.q);return}
+});
+const toChat=()=>{if($('#d-dr').checked)openChat('dr');else{go('home');openChat()}}; /* уведомление и кнопка в шапке — чат в дровере поверх текущей страницы (рев. 45) */
+/* кнопка в шапке: по умолчанию — на главную «Помощи»; с «Чат в дровере» в демо — дровер (DEC-006, рев. 48) */
+$('#h-support').onclick=()=>{if(!$('#d-dr').checked){go('home');return}if(isOpen())closeChat();else toChat()};
+/* «Развернуть»: дровер растёт влево на всю ширину, содержимое проявляется (DEC-006, рев. 47) */
+$('#ov-size').onclick=()=>{const a=$('#ov');if(!a.classList.contains('dr'))return;const l=a.getBoundingClientRect().left-a.offsetParent.getBoundingClientRect().left;
+ chatMode('big');if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ a.animate([{left:l/Z()+'px'},{left:'0px'}],{duration:320,easing:'cubic-bezier(.2,.7,.2,1)'});
+ [...a.children].forEach(c=>c.animate([{opacity:0},{opacity:1}],{duration:220,delay:140,easing:'ease',fill:'backwards'}))};
+document.addEventListener('click',e=>{const m=e.target.closest('#menu [data-go="outside"][title]');if(m)$('#s-outside h1').textContent=m.title},true);
+$('#menu-tg').onclick=()=>$('#menu').classList.toggle('mini');
+
+/* ---------- Тост; для нового сообщения — с аватаром и «Открыть разговор» ---------- */
+let tt;function toast(t,d='',msg){const el=$('#toast');$('#toast-t').textContent=t;$('#toast-d').textContent=d;el.className='toast show info';
+ $('#toast-i').innerHTML=msg?`<span class="av">${OP.ini}</span>`:ico('i-info','ico ico24');$('#toast-a').classList.toggle('hidden',!msg);
+ clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),msg?6000:2600)}
+$('#toast-x').onclick=()=>$('#toast').classList.remove('show');
+$('#toast-a').onclick=()=>{$('#toast').classList.remove('show');toChat()};
+
+/* ---------- Главная ---------- */
+const TOPICS=[
+ ['sign','Электронная подпись',[
+  ['Как продлить сертификат электронной подписи?','Продлевает сертификат удостоверяющий центр, который его выдал. Новый сертификат установите в хранилище на компьютере и выберите его в окне «Подписание».'],
+  ['Ошибка «Сертификат не найден» при подписании','Проверьте, что носитель подключён, и переустановите личный сертификат с носителя в хранилище.'],
+  ['Какие удостоверяющие центры поддерживаются?','Список удостоверяющих центров — TODO: уточнить у аналитиков.'],
+  ['Как подписать документ несколькими подписями?','Каждый подписант открывает документ и нажимает «Подписать». Документ уходит после последней подписи.']]],
+ ['docs','Документы',[
+  ['Почему документ в статусе «Отклонено»?','Причина указана в самом документе: над содержимым — блок «Документ отклонён» с входящим комментарием. Исправьте замечания и отправьте документ повторно.'],
+  ['Где найти печатную форму документа?','Кнопка «Печатная форма» — в шапке документа. Если открывается пустая вкладка, разрешите всплывающие окна для сайта кабинета.'],
+  ['Какие файлы можно приложить к документу?','PDF, документы Office и изображения, до 5 МБ каждый.'],
+  ['Сколько хранится черновик?','Срок хранения черновика — TODO: уточнить у аналитиков.']]],
+ ['access','Доступ и сотрудники',[
+  ['Как добавить сотрудника в кабинет?','Сотрудников добавляет администратор организации в разделе «Сотрудники». Право подписи выдаётся по доверенности.'],
+  ['Почему не виден раздел кабинета?','Скорее всего, у вашей роли нет доступа к разделу. Обратитесь к администратору организации.'],
+  ['Как сменить организацию?','Нажмите на название организации в шапке и выберите нужную.']]],
+ ['services','Услуги',[
+  ['Где посмотреть статус подключения услуги?','В разделе «Услуги» на вкладке «Ваши» — статус, договор и дата подключения каждой услуги.'],
+  ['Как отключить услугу?','В разделе «Услуги» → «Ваши» откройте меню «⋮» у услуги и выберите «Отключить».'],
+  ['Как изменить параметры подключённой услуги?','В разделе «Услуги» → «Ваши» откройте меню «⋮» у услуги и выберите «Изменить».']]],
+ ['reports','Отчетность',[
+  ['Где найти отчёты по услугам?','В разделе «Отчеты». Отчёты формируются по расписанию — TODO: уточнить у аналитиков.'],
+  ['Как отправить отчётность в биржу?','В разделе «Предоставление отчетности» создайте документ нужного типа и подпишите его.'],
+  ['Отчёт не сформировался — что делать?','Проверьте период и параметры отчёта. Если ошибка повторяется, напишите нам здесь — разберёмся.']]],
+ ['cabinet','Работа в кабинете',[
+  ['Какие браузеры поддерживаются?','Список браузеров — TODO: уточнить у аналитиков.'],
+  ['Как сменить язык интерфейса?','Кнопка «RU» в шапке переключает язык.'],
+  ['Как настроить уведомления?','Настройки уведомлений — TODO: уточнить у аналитиков.']]],
+];
+
+$('#topics').innerHTML=TOPICS.map(([tid,t,qs])=>`<article class="tcard"><h3 class="t-subtitle-2">${t}</h3>${qs.slice(0,3).map((x,i)=>tid+i==='sign0'?`<button class="ql" data-page="article">${x[0]}</button>`:`<span class="ql">${x[0]}</span>`).join('')}${qs.length>3?(tid==='sign'?`<button class="all" data-page="topic">Все вопросы ${ico('i-arr','ico ico20')}</button>`:`<span class="all">Все вопросы ${ico('i-arr','ico ico20')}</span>`):''}</article>`).join('');
+/* Тема «Электронная подпись» — карточки статей; в прототипе открывается одна */
+const SIGN_ARTS=[['cert','Как продлить сертификат электронной подписи','Проверить срок, подать заявление в УЦ, установить новый сертификат и подписать им документ','01.12.2026'],
+ ['notfound','Ошибка «Сертификат не найден» при подписании','Почему кабинет не видит сертификат и как переустановить его с носителя','20.11.2026'],
+ ['uc','Какие удостоверяющие центры поддерживаются?','Удостоверяющие центры, сертификаты которых принимает кабинет','14.10.2026'],
+ ['multi','Как подписать документ несколькими подписями?','Порядок подписания, если документ подписывают несколько сотрудников','02.09.2026']];
+$('#tp-cards').innerHTML=SIGN_ARTS.map(([k,t,d,u])=>`<button class="acard" ${k==='cert'?'data-page="article"':'data-stub'}><b class="t-subtitle-2">${t}</b><span class="t-body-2 sec">${d}</span><span class="caption">Обновлено <span class="num">${u}</span></span></button>`).join('');
+let artVote=null;
+function renderArtRate(){$('#art-rate').innerHTML=artVote==='yes'?`${ico('i-ok')}Спасибо за оценку`
+ :artVote==='no'?'Жаль, что статья не помогла.<button class="lnk" data-open-chat>Напишите в чат</button>— разберёмся'
+ :`Статья помогла?<button class="tool" data-av="yes" title="Да" aria-label="Статья помогла">${ico('i-like','ico ico20')}</button><button class="tool" data-av="no" title="Нет" aria-label="Статья не помогла">${ico('i-dislike','ico ico20')}</button>`;}
+$('#art-rate').addEventListener('click',e=>{const v=e.target.closest('[data-av]');if(v){artVote=v.dataset.av;renderArtRate()}});
+renderArtRate();
+const CONTACTS=`<div class="cblock"><h2 class="t-h6">Контакты</h2><div class="contacts">
+ <div class="ct"><span class="l">Почта</span><a href="#">help@moex.com</a></div>
+ <div class="ct"><span class="l">Телефон</span><span class="num">+7 495 363-32-32</span></div>
+ <div class="ct"><span class="l">Специалисты на связи</span><span>Пн–Пт, 09:00–19:00 МСК</span></div>
+ <div class="ct"><span class="l">Адрес</span><span>Москва, Большой Кисловский пер., 13</span></div></div></div>`;
+$('#contacts').innerHTML=CONTACTS;$$('[data-contacts]').forEach(x=>x.outerHTML=CONTACTS);
+/* Непрочитанное: точка на кнопке поддержки в шапке + тост с «Открыть разговор» */
+function updRecent(){$('#h-dot').classList.toggle('hidden',!S.unread);$('#ask-new').classList.toggle('hidden',!S.unread)}
+
+/* ---------- Статьи из «Частых вопросов» — сбоку. Файлы в чате не открываем, только ссылки по системе ---------- */
+const ARTS={
+ renew:{t:'Как продлить сертификат электронной подписи',c:'Электронная подпись · Обновлено 01.12.2026',b:`
+  <p class="t-body-1">Сертификат электронной подписи действует ограниченный срок, обычно год. Продлевает его удостоверяющий центр (УЦ), который выдал текущий сертификат.</p>
+  <div class="facts"><div class="attr"><span class="l">Когда начинать</span><span class="v sm">За 2–3 недели до окончания срока</span></div><div class="attr"><span class="l">Сколько займёт</span><span class="v sm">15–20 минут и 1–3 рабочих дня в УЦ</span></div></div>
+  <ol class="steps"><li><div class="sb"><b>Проверьте срок действия</b><span class="sec">«Удостоверяющий центр» → «Сертификаты».</span></div></li><li><div class="sb"><b>Подайте заявление в УЦ</b><span class="sec">Если подписывать будет другой сотрудник, понадобится доверенность.</span></div></li><li><div class="sb"><b>Установите новый сертификат</b><span class="sec">См. <a class="lnk" href="#" data-art="install">Как установить сертификат</a>.</span></div></li><li><div class="sb"><b>Подпишите документ новым сертификатом</b><span class="sec">В окне «Подписание» выберите новый — рядом указан срок действия.</span></div></li></ol>
+  <div class="alert info"><svg class="ico ico20 ai"><use href="#i-info"/></svg><div class="t-body-2">Старый сертификат удалять не обязательно: подписанные им документы остаются действительными.</div></div>`},
+ install:{t:'Как установить сертификат',c:'Электронная подпись · Обновлено 01.12.2026',b:`
+  <ol class="steps"><li><div class="sb"><b>Подключите носитель</b><span class="sec">Рутокен или другой носитель с новым сертификатом.</span></div></li><li><div class="sb"><b>Откройте «Удостоверяющий центр» → «Сертификаты»</b><span class="sec">Нажмите «Установить с носителя» и выберите новый сертификат.</span></div></li><li><div class="sb"><b>Перезапустите браузер</b><span class="sec">После этого сертификат появится в окне «Подписание».</span></div></li></ol>
+  <p class="t-body-2 sec">Если сертификат не появился — проверьте версию плагина подписи: нужна 4.2 или новее.</p>`},
+ plugin:{t:'Как обновить плагин подписи',c:'Электронная подпись · Обновлено 10.12.2026',b:`
+  <p class="t-body-1">Плагин подписи версии ниже 4.2 не видит сертификаты, выпущенные после 01.12.2026.</p>
+  <ol class="steps"><li><div class="sb"><b>Обновите плагин до 4.2</b><span class="sec"><a class="lnk" href="#" data-stub>«Удостоверяющий центр» → «Проверка рабочего места»</a> → «Обновить плагин».</span></div></li><li><div class="sb"><b>Установите и перезапустите браузер</b><span class="sec">Закройте все окна браузера перед установкой.</span></div></li><li><div class="sb"><b>Проверьте версию</b><span class="sec">«Удостоверяющий центр» → «Проверка рабочего места».</span></div></li></ol>`},
+ reinstall:{t:'Как переустановить сертификат с носителя',c:'Электронная подпись · Обновлено 05.12.2026',b:`
+  <ol class="steps"><li><div class="sb"><b>Удалите новый сертификат из хранилища</b><span class="sec">«Удостоверяющий центр» → «Сертификаты» → «Удалить».</span></div></li><li><div class="sb"><b>Установите его заново с носителя</b><span class="sec">«Установить с носителя» → выберите сертификат до 2027 года.</span></div></li><li><div class="sb"><b>Перезапустите браузер</b><span class="sec">И откройте «Подписание».</span></div></li></ol>`}};
+let sideKey=null;
+/* Текст статьи «Как продлить сертификат…» берём из реальной страницы статьи в системе (#s-article), остальные — черновик ГИПОТЕЗА (Q-063) */
+function artBody(k){
+ if(k==='renew'){const c=$('#s-article .art-body').cloneNode(true);c.firstElementChild.remove();c.querySelector('.divider')?.remove();c.querySelector('#art-rate')?.remove();c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));return c.innerHTML}
+ return ARTS[k].b}
+function openSide(k){const a=ARTS[k];if(!a)return;const s=$('#side');sideKey=k;if($('#ov').classList.contains('dr')){if(k==='renew'){go('article');$('#main').scrollTop=0}else toast('В прототипе не реализовано');return} /* из дровера — на страницу статьи (рев. 46) */
+ s.innerHTML=`<div class="side-h"><div class="t"><h2 class="t-h6">${a.t}</h2><span class="caption">${a.c}</span></div><div class="side-acts"><button class="btn secondary sm" id="side-go">Перейти</button><button class="btn tertiary sm" id="side-x">Скрыть</button></div></div><div class="side-b">${artBody(k)}</div>`;
+ s.classList.remove('hidden');$('#ov').classList.add('side-open');fitChatW();$('#side-x').onclick=closeSide;
+ $('#side-go').onclick=()=>{if(k==='renew'){closeChat();go('article');$('#main').scrollTop=0}else toast('В прототипе не реализовано')}}
+function closeSide(){$('#side').classList.add('hidden');$('#ov').classList.remove('side-open')}
+
+/* ---------- Лента (компоненты chat.md) ---------- */
+const feed=$('#feed');
+const bottom=()=>{feed.scrollTop=feed.scrollHeight};
+function add(h){feed.insertAdjacentHTML('beforeend',h);const el=feed.lastElementChild;el.classList.add('fade');
+ /* время ответа ассистента и специалиста — под сообщением, как у пользователя */
+ const t=el.querySelector('.mh .time'),b=el.querySelector(':scope .mb>.bubble');if(t&&b){const m=document.createElement('div');m.className='meta-in';m.append(t);b.after(m)}
+ bottom();return el}
+const me=t=>add(`<div class="msg out"><div class="mb"><div class="bubble">${esc(t)}</div><div class="meta-out"><span>${tm()}</span></div></div></div>`);
+const evt=h=>add(`<div class="evt join">${h}</div>`);
+function who(isOp){$('#msg-in').placeholder='Задайте вопрос';} /* как на главной — одно поле (рев. 42) */
+function draft(t){const i=$('#msg-in');i.value=t||'';autosize(i)}
+function autosize(t){const mx=t.closest('.ov')?72:144;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,mx)+'px'} /* в чате — до 3 строк (рев. 32) */
+/* Перетаскивание границы чат/статья: чат 400…(ширина − 360 под статью); стрелки с клавиатуры — шаг 24 */
+{const sp=$('#ov-split'),ov=$('#ov'),MIN=400,SIDE_MIN=360;
+ const clamp=w=>{const tot=$('#ov .ov-body').clientWidth-sp.offsetWidth;return Math.max(MIN,Math.min(w,tot-SIDE_MIN))};
+ const set=w=>{w=clamp(w);ov.style.setProperty('--chat-w',w+'px');sp.setAttribute('aria-valuenow',Math.round(w))};
+ sp.addEventListener('pointerdown',e=>{e.preventDefault();sp.setPointerCapture(e.pointerId);sp.classList.add('drag');ov.classList.add('resizing');const x0=e.clientX,w0=$('#ov .ov-chat').offsetWidth;
+  const mv=ev=>set(w0+(ev.clientX-x0)/Z()),up=()=>{sp.classList.remove('drag');ov.classList.remove('resizing');sp.removeEventListener('pointermove',mv);sp.removeEventListener('pointerup',up)};
+  sp.addEventListener('pointermove',mv);sp.addEventListener('pointerup',up)});
+ sp.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();set($('#ov .ov-chat').offsetWidth+(e.key==='ArrowLeft'?-24:24))}});
+ window.addEventListener('resize',()=>{if(ov.classList.contains('side-open'))set($('#ov .ov-chat').offsetWidth)});
+ window.fitChatW=()=>set(parseFloat(getComputedStyle(ov).getPropertyValue('--chat-w'))||900)}
+$('#msg-in').addEventListener('input',e=>autosize(e.target));
+function sendBtn(gen){const b=$('#send');b.innerHTML=gen?`<svg class="ico ico20" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" stroke="none"/></svg>`:ico('i-send','ico ico20');b.setAttribute('aria-label',gen?'Остановить':'Отправить');b.title=gen?'Остановить ответ':''}
+/* Пока ИИ думает — одна строка со спиннером, что он делает; потом строка исчезает */
+/* Как человек: «печатает…» и сообщение целиком, без шагов-проверок и побуквенного вывода (DEC-006, рев. 16) */
+async function think(mb,steps){const d=document.createElement('div');d.className='typing-l';mb.querySelector('.bubble').before(d);
+ d.innerHTML='Поддержка печатает<span class="typing"><i></i><i></i><i></i></span>';bottom();
+ const t=Date.now(),ms=(steps?Math.min(steps.length,3)*450:0)+1100;while(Date.now()-t<ms&&!S.stop)await sleep(100);
+ d.remove();}
+async function stream(body,html){
+ if(S.stop){body.insertAdjacentHTML('beforeend','<p class="caption">Ответ остановлен</p>');return}
+ body.insertAdjacentHTML('beforeend',html);body.classList.add('fade');bottom();}
+async function aiTurn(steps,html,after=''){
+ const el=add(`<div class="msg ai"><span>${AIAV}</span><div class="mb"><div class="mh">Поддержка<span class="time">${tm()}</span></div><div class="bubble"></div></div></div>`);
+ const mb=el.querySelector('.mb');S.gen=true;sendBtn(true);
+ await think(mb,steps);
+ await stream(mb.querySelector('.bubble'),html);
+ if(!S.stop&&after){mb.querySelector('.bubble').insertAdjacentHTML('beforeend',after);pullSugg(mb)} /* источники — внутри ответа, над временем */
+ S.gen=false;S.stop=false;sendBtn(false);bottom();updRecent();return el;}
+async function opTyping(ms){const el=add(`<div class="typing-l">${OP.name} печатает<span class="typing"><i></i><i></i><i></i></span></div>`);await sleep(ms);el.remove()}
+function opMsg(h){const el=add(`<div class="msg op"><span>${OPAV}</span><div class="mb"><div class="mh">${OP.full}<span class="time">${tm()}</span></div><div class="bubble">${h}</div></div></div>`);
+ if(!isOpen()){S.unread++;toast(OP.full,(x=>x.length>90?x.slice(0,90)+'…':x)(el.querySelector('.bubble').textContent.trim().replace(/\s+/g,' ')),true)}
+ updRecent();return el}
+/* Варианты продолжения — не в ленте, а предложкой над полем ввода (DEC-006, рев. 14): NEXT кладёт в ответ маркер, pullSugg переносит его к полю */
+const NEXT=list=>`<i hidden data-sugg="${esc(JSON.stringify(list))}"></i>`;
+function renderSugg(list){const g=$('#sugg');g.innerHTML=(list||[]).map(x=>{const[l,q]=x.split('|');return `<button type="button" class="chip" data-q="${esc(q||l)}">${esc(l)}</button>`}).join('');g.classList.toggle('hidden',!(list&&list.length));bottom()}
+function pullSugg(root){const m=root&&root.querySelector('[data-sugg]');if(!m)return;const l=JSON.parse(m.dataset.sugg);m.remove();renderSugg(l)}
+const SRC=list=>`<div class="srcs"><span class="caption srcs-l">Читайте подробнее</span><div class="srcs-g">${list.map(([k,t])=>`<a class="src" href="#" data-art="${k}">${ico('i-doc','ico')}<span>${t}</span></a>`).join('')}</div></div>`;
+
+/* ---------- Ответы — только текст: абзацы, списки, ссылки ---------- */
+const A1=`<p>Да, давайте разберёмся. Сертификат у вас действует до 28 декабря — осталось 12 дней, так что лучше заняться этим сейчас.</p>
+<p>Коротко: подайте заявление в АО «УЦ Восток» (я уже заполнил его по данным текущего сертификата, останется проверить и отправить), а когда УЦ выпустит новый сертификат — установите его и выберите в окне «Подписание». Старый удалять не нужно.</p>`;
+const A2=`<p>Посмотрел: новый сертификат у вас установлен правильно, дело в плагине подписи. В Chrome стоит версия 3.8, а она не видит сертификаты, выпущенные после 1 декабря.</p>
+<p>Обновите плагин до 4.2, перезапустите браузер и откройте «Подписание» ещё раз. Если не получится, напишите — подключу коллегу.</p>`;
+function plainAnswer(q){const all=TOPICS.flatMap(t=>t[2]);const tp=TOPICS.find(t=>q.includes('«'+t[1]+'»'));
+ if(tp)return [`<p>По теме «${tp[1]}» чаще всего спрашивают вот о чём. Выберите подходящее или напишите, что именно у вас.</p>`,tp[2].slice(0,3).map(x=>x[0])];
+ const hit=all.find(x=>x[0]===q)||all.find(x=>q.toLowerCase().includes(x[0].toLowerCase().slice(0,14)));
+ return hit?[`<p>${esc(hit[1])}</p>`,['Нужен специалист|Не получается — нужна помощь человека']]:[`<p>Хм, не уверен, что правильно вас понял. Расскажите чуть подробнее, что именно не получается, — или подключу коллегу.</p>`,['Нужен специалист|Нужна помощь человека']];}
+
+/* ---------- Сценарий ---------- */
+function ask(q){if(!isOpen())openChat();send(q)} /* чат уже открыт (дровер или большой) — режим не меняем */
+$('#composer').onsubmit=e=>{e.preventDefault();if(S.gen){S.stop=true;return}const v=$('#msg-in').value.trim();if(!v||S.busy)return;draft('');send(v)};
+$('#msg-in').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#composer').requestSubmit()}};
+const CERT=/сертификат.*(продл|срок)|продл.*сертификат/i, HUMAN=/человек|специалист|оператор/i;
+async function send(t){if(S.busy)return;renderSugg([]);S.busy=true;S.started=true;$$('#feed [data-hello]').forEach(x=>x.remove());me(t);
+ try{
+  if(S.op)return await toOp(t);
+  if(HUMAN.test(t)||S.stage==='q3')return await handoff();
+  if(CERT.test(t)&&S.stage==='start'){
+   await aiTurn([['Ищу в частых вопросах','Нашёл 2 статьи о продлении'],['Проверяю ваши сертификаты в кабинете','Сертификат действует до 28.12.2026']],A1,
+    SRC([['renew','Как продлить сертификат электронной подписи','Частые вопросы'],['install','Как установить сертификат','Частые вопросы']])+NEXT(['Без визита в УЦ|Можно продлить без визита в УЦ?','Если не успею|Что будет, если не успею продлить?','Нужен специалист|Не получается — нужна помощь человека']));
+   S.stage='q2';draft('Новый сертификат установила, но его нет в окне «Подписание»');return}
+  if(S.stage==='q2'){
+   await aiTurn([['Проверяю хранилище сертификатов','Новый сертификат установлен'],['Проверяю плагин подписи в браузере','Версия 3.8 — устарела'],['Сверяюсь с известными проблемами','Похожий случай уже решали']],A2,
+    SRC([['plugin','Как обновить плагин подписи','Частые вопросы']])+NEXT(['Не помогло|Обновила — не помогло','Версия плагина|Как проверить версию плагина?','Нужен специалист|Позовите специалиста']));
+   S.stage='q3';draft('Обновила плагин, перезапустила Chrome — сертификата всё равно нет');return}
+  const [h,nx]=plainAnswer(t);await aiTurn([['Ищу в частых вопросах','Нашёл ответ']],h,NEXT(nx));
+ }finally{S.busy=false;updRecent()}}
+
+/* Специалист входит бесшовно: без обращений и статусов, ИИ передаёт контекст */
+async function handoff(){
+ await aiTurn(null,`<p>Тут лучше подключить коллегу — он разберётся быстрее. Минуту.</p>`);
+ S.stage='wait';
+ if(false){evt(`${ico('i-clock')}Специалисты вернутся в 09:00 МСК — ${OP.name} продолжит разговор здесь, мы пришлём уведомление`);return}
+ evt(`<span class="spin" id="joining"></span>Подключаем специалиста`);await sleep(1100);await join();}
+async function join(){if(S.op||S.stage!=='wait')return;$('#joining')?.parentElement.remove();S.op=true;who(true);
+ evt(`<span class="av">${OP.ini}</span><span><b>${OP.full}</b> присоединился к разговору</span>`);
+ await opTyping(700);
+ opMsg(`<p>Елена, здравствуйте! Посмотрел, что вы уже проверили, — это сэкономило время.</p><p>Похоже, Chrome держит старую версию плагина в кэше. Откройте «Настройки» → «Расширения», выключите и снова включите «Плагин подписи», затем перезапустите браузер. Получилось?</p>`);
+ S.stage='op1';draft('Получилось, сертификат появился!');}
+async function toOp(t){
+ await opTyping(600);
+ if(S.stage==='op1'||S.stage==='op2'){opMsg('<p>Отлично, рад был помочь!</p>');finCard();S.stage='fin';return}
+ if(S.stage==='reopen'){opMsg(`<p>Понял, давайте иначе: переустановите сертификат с носителя — по шагам из статьи <a class="lnk" href="#" data-art="reinstall">Как переустановить сертификат с носителя</a>. Я на связи.</p>`);S.stage='op2';draft('Теперь сертификат на месте, спасибо');return}
+ opMsg('<p>Понял, смотрю.</p>');}
+
+/* Итог — блоки действий по центру ленты (chat.md: карточка подтверждения, звёзды). Поле ввода остаётся доступным:
+   в момент решения или оценки можно просто написать сообщение. Пропустил оценку — блока нет */
+const LABELS=['','Очень плохо','Плохо','Нормально','Хорошо','Отлично'];
+function finCard(){draft('');
+ const el=add(`<div class="qcard" id="fin"><span class="qic">${ico('i-ok','ico ico24')}</span><b class="t-subtitle-1">Вопрос решён?</b><span class="t-body-2 sec">${OP.full} считает, что вопрос решён. Подтвердите или напишите, что ещё не так</span><div class="acts"><button class="btn primary" data-fin="yes">Да, решён</button><button class="btn secondary" data-fin="no">Нет, не решён</button></div></div>`);
+ el.querySelector('[data-fin=yes]').onclick=()=>rate(el);
+ el.querySelector('[data-fin=no]').onclick=()=>{el.remove();me('Нет, не решён');S.stage='reopen';draft('Сертификат всё ещё не виден в окне «Подписание»');$('#msg-in').focus()};}
+function rate(el){me('Да, решён');feed.append(el);
+ el.innerHTML=`<span class="avw"><span class="av">${OP.ini}</span></span><b class="t-subtitle-1">Оцените работу специалиста</b><span class="t-body-2 sec">${OP.full}</span>
+  <div class="stars" role="radiogroup" aria-label="Оценка">${[1,2,3,4,5].map(n=>`<button class="star" type="button" data-n="${n}" aria-label="${n} из 5">${ico('i-star','ico')}</button>`).join('')}</div><span class="slabel"></span>
+  <div class="chips hidden">${['Быстро','Понятно объяснил','Вежливо','Решил с первого раза'].map(t=>`<button class="chip" type="button">${t}</button>`).join('')}</div>
+  <div class="acts"><button class="btn primary hidden" id="fin-send">Отправить оценку</button><button class="btn secondary" id="fin-skip">Пропустить</button></div>`;
+ let n=0;const paint=k=>el.querySelectorAll('.star').forEach(s=>s.classList.toggle('on',+s.dataset.n<=k));
+ el.querySelectorAll('.star').forEach(s=>{s.onmouseenter=()=>paint(+s.dataset.n);s.onmouseleave=()=>paint(n);s.onclick=()=>{n=+s.dataset.n;paint(n);el.querySelector('.slabel').textContent=LABELS[n];el.querySelector('.chips').classList.remove('hidden');$('#fin-send').classList.remove('hidden');bottom()}});
+ el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>c.classList.toggle('on'));
+ $('#fin-send').onclick=()=>finish(el,n);$('#fin-skip').onclick=()=>finish(el,0);bottom();}
+async function finish(el,n){
+ if(n){el.className='qcard done';el.innerHTML=`<div class="stars ro">${[1,2,3,4,5].map(k=>`<span class="star${k<=n?' on':''}">${ico('i-star','ico')}</span>`).join('')}</div><span class="t-body-2">Спасибо за оценку!</span>`}else el.remove();
+ await sleep(400);evt(`<span class="av">${OP.ini}</span><span><b>${OP.full}</b> вышел из разговора</span>`);S.op=false;S.stage='after';who(false);
+ await sleep(500);await aiTurn(0,'<p>Я по-прежнему здесь. Если появятся вопросы — просто напишите: отвечу сразу или снова позову специалиста.</p>');}
+
+/* ---------- Старт ---------- */
+const OPEN_SUGG=['Продлить сертификат|Как продлить сертификат электронной подписи?','Сертификат не найден|Ошибка «Сертификат не найден»','Добавить сотрудника|Как добавить сотрудника?','Статус услуги|Где посмотреть статус услуги?'];
+function hello(){pullSugg(add(`<div class="msg ai" data-hello><span>${AIAV}</span><div class="mb"><div class="mh">Поддержка</div><div class="bubble"><p>Здравствуйте, Елена! Чем могу помочь? Расскажите, что случилось, или выберите тему ниже — разберёмся вместе.</p></div>${NEXT(OPEN_SUGG)}</div></div>`))}
+function history(){
+ add(`<div class="evt day">9 декабря 2026</div>`);
+ add(`<div class="msg out"><div class="mb"><div class="bubble">Где найти печатную форму документа?</div><div class="meta-out"><span>10:12</span></div></div></div>`);
+ add(`<div class="msg ai"><span>${AIAV}</span><div class="mb"><div class="mh">Поддержка<span class="time">10:12</span></div><div class="bubble"><p>Кнопка «Печатная форма» — в шапке документа. Если открывается пустая вкладка, разрешите всплывающие окна для сайта кабинета.</p></div></div></div>`);
+ add(`<div class="evt day">Сегодня</div>`);}
+/* Состояние «Есть ответ в чате»: вопрос задан раньше, ответ пришёл, пока клиент не в чате. Тексты — ГИПОТЕЗА */
+const REPLY_Q='Заявка на подключение услуги третий день на рассмотрении. Это нормально?';
+const REPLY_A='Елена, проверили: заявку №24-0815 рассмотрели, услугу подключат сегодня до 18:00. Статус обновится в разделе «Услуги» — ничего делать не нужно.';
+function replyHistory(){
+ add(`<div class="msg out"><div class="mb"><div class="bubble">${REPLY_Q}</div><div class="meta-out"><span>13:40</span></div></div></div>`);
+ add(`<div class="msg ai"><span>${AIAV}</span><div class="mb"><div class="mh">Поддержка<span class="time">13:41</span></div><div class="bubble"><p>Тут нужен специалист по услугам — передала ему ваш вопрос. Он ответит здесь же, чат можно закрыть — пришлём уведомление.</p></div></div></div>`);
+ add(`<div class="evt join"><span class="av">${OP.ini}</span><span><b>${OP.full}</b> присоединился к разговору</span></div>`);
+ add(`<div class="msg op"><span>${OPAV}</span><div class="mb"><div class="mh">${OP.full}<span class="time">14:18</span></div><div class="bubble"><p>${REPLY_A}</p></div></div></div>`);}
+function init(){feed.innerHTML='';renderSugg([]);Object.assign(S,{stage:'start',op:false,busy:false,stop:false,gen:false,unread:0,started:false});clock=new Date(2026,11,16,14,20).getTime();
+ const st=$('#d-state').value;history();S.started=true;
+ if(st==='reply'){replyHistory();S.unread=1;S.op=true;S.stage='op1';renderSugg(['Спасибо|Спасибо, всё понятно!'])}
+ else renderSugg(OPEN_SUGG);
+ who(st==='reply');sendBtn(false);closeSide();$('#toast').classList.remove('show');draft(st==='reply'?'':'Как продлить сертификат электронной подписи?');updRecent();
+ if(st==='reply')setTimeout(()=>{if(S.unread&&!isOpen()){toast(OP.full+' ответил',REPLY_A.length>90?REPLY_A.slice(0,90)+'…':REPLY_A,true)}},700)}
+const startScen=()=>{init();go('outside')}; /* все сценарии — с главной кабинета (рев. 45) */
+$('#d-reset').onclick=startScen;$('#d-anim').onchange=e=>$('#ask-icw').classList.toggle('anim',e.target.checked);$('#d-state').onchange=startScen;
+startScen();
+
+/* ---------- Концепт будущего: блоки под полем и их страницы ---------- */
+const FQ=[['Как продлить сертификат электронной подписи?','article'],['Ошибка «Сертификат не найден» при подписании',''],['Почему документ в статусе «Отклонено»?',''],['Как добавить сотрудника в кабинет?',''],['Где найти печатную форму документа?','']];
+//$('#fq-list').innerHTML=FQ.map(([t,p])=>p?`<button class="ql" data-page="${p}">${t}</button>`:`<button class="ql" data-stub>${t}</button>`).join('');
+/* Полезные материалы. Темы и тексты — ГИПОТЕЗА (Q-063): рабочие только первые три материала темы «Документы» */
+const MAT=[
+ ['docs','Документы',[['statuses','Статусы документа'],['submit','Как подать документ и подписать его'],['upload','Видео: как загрузить документ из файла'],['','Где найти печатную форму документа'],['','Как подписать документ несколькими подписями']]],
+ ['access','Сотрудники и доступ',[['','Как добавить сотрудника в кабинет'],['','Как выдать сотруднику право подписи'],['','Роли и права в кабинете'],['','Как отозвать доступ сотрудника']]],
+ ['sign','Электронная подпись',[['','Как продлить сертификат электронной подписи'],['','Как установить сертификат на компьютер'],['','Какие удостоверяющие центры поддерживаются']]],
+ ['services','Услуги',[['','Как подключить услугу'],['','Где посмотреть статус заявки на услугу'],['','Как отключить услугу']]],
+ ['reports','Отчеты и отчетность',[['','Как найти и выгрузить отчёт'],['','Как сдать отчётность в биржу'],['','Сроки предоставления отчетности']]],
+ ['cabinet','Работа в кабинете',[['','Как сменить организацию'],['','Как настроить уведомления'],['','Как сменить язык интерфейса']]]];
+const SHOT_LIST=(mark)=>`<div class="shot" aria-hidden="true"><div class="sd"></div><div class="mn"><div class="tb"><b>Документы</b><span class="bt">Создать</span></div>${['72%','55%','64%','48%','60%'].map(w=>`<div class="row"><div class="ln" style="width:${w}"></div><div class="ln"></div><div class="ln" style="width:60%"></div></div>`).join('')}</div></div>`;
+const SHOT_SIGN=`<div class="shot" aria-hidden="true"><div class="sd"></div><div class="mn"><div class="tb"><b>Документы</b></div>${'<div class="row"><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>'.repeat(4)}</div><div class="dim"><div class="dlg"><b>Подписание</b><div class="cert on"><span class="rd"></span><span>Орлова Е.С. · до 14.11.2027</span></div><div class="cert"><span class="rd"></span><span>Орлова Е.С. · до 20.12.2026</span></div><span class="bt" style="align-self:flex-end;margin-left:0">Подписать</span></div></div></div>`;
+const MAT_BODY={
+ statuses:{u:'12.12.2026',r:'3 мин',html:`
+  <p class="t-body-1">Статус показывает, на каком этапе находится документ. Он виден в реестре документов и в шапке карточки документа.</p>
+  <h2 class="t-h6">Какие бывают статусы</h2>
+  <ul class="t-body-1">
+   <li><b>Черновик</b> — документ создан, но ещё не отправлен. Его можно изменить или удалить.</li>
+   <li><b>На подписании</b> — документ ждёт подписей. Если подписантов несколько, он уйдёт после последней подписи.</li>
+   <li><b>В обработке</b> — документ отправлен в биржу и проверяется.</li>
+   <li><b>Обработано</b> — документ принят. Изменить его нельзя.</li>
+   <li><b>Отклонено</b> — есть замечания. Причина указана в самом документе.</li>
+  </ul>
+  <h2 class="t-h6">Если документ отклонён</h2>
+  <p class="t-body-1">Откройте документ: над содержимым будет блок «Документ отклонён» с комментарием. Исправьте замечания и отправьте документ повторно — он снова пройдёт подписание и проверку.</p>
+  <h2 class="t-h6">Можно ли отозвать отправленный документ</h2>
+  <p class="t-body-1">Документ в статусе «В обработке» отозвать из кабинета нельзя. Если заметили ошибку, напишите нам в чат — подскажем, что делать.</p>`},
+ submit:{u:'08.12.2026',r:'5 мин',html:`
+  <p class="t-body-1">Документ подаётся из раздела «Документы»: создайте документ, заполните форму или загрузите файл, затем подпишите его электронной подписью.</p>
+  <h2 class="t-h6">1. Создайте документ</h2>
+  <p class="t-body-1">Откройте раздел «Документы» и нажмите «Создать» в правом верхнем углу. Выберите тип документа.</p>
+  <figure class="mfig">${SHOT_LIST(true)}<figcaption class="caption">Кнопка «Создать» в реестре документов</figcaption></figure>
+  <h2 class="t-h6">2. Заполните форму или загрузите файл</h2>
+  <p class="t-body-1">Обязательные поля отмечены звёздочкой. Черновик сохраняется автоматически — можно вернуться к нему позже.</p>
+  <h2 class="t-h6">3. Подпишите и отправьте</h2>
+  <p class="t-body-1">Нажмите «Подписать» и выберите сертификат. Рядом с каждым сертификатом указан срок действия — выбирайте действующий.</p>
+  <figure class="mfig">${SHOT_SIGN}<figcaption class="caption">Окно «Подписание»: выбор сертификата</figcaption></figure>
+  <div class="alert info"><svg class="ico ico20 ai"><use href="#i-info"/></svg><div class="t-body-2">Статус документа виден в реестре: «В обработке», «Обработано» или «Отклонено» с причиной.</div></div>`},
+ upload:{u:'05.12.2026',r:'Видео, 2:40',html:`
+  <p class="t-body-1">Если документ уже подготовлен, его не нужно заполнять вручную — загрузите файл. В видео показано, как это сделать и что проверить перед подписанием.</p>
+  <div class="mvid" id="mvid">${SHOT_LIST(false)}<button class="big" data-vplay aria-label="Смотреть видео">${ico('i-play')}</button><div class="bar"><button data-vplay aria-label="Воспроизвести">${ico('i-play')}</button><span class="num" id="v-time">0:00 / 2:40</span><span class="trk"><i id="v-fill"></i></span></div></div>
+  <h2 class="t-h6">Что в видео</h2>
+  <ul class="tcodes t-body-1">
+   <li><button class="lnk num" data-vseek="0">0:00</button><span>Создание документа</span></li>
+   <li><button class="lnk num" data-vseek="45">0:45</button><span>Загрузка файла и проверка распознанных полей</span></li>
+   <li><button class="lnk num" data-vseek="110">1:50</button><span>Подписание и отправка</span></li>
+  </ul>
+  <h2 class="t-h6">Требования к файлу</h2>
+  <p class="t-body-1">PDF, документы Office и изображения, до 5 МБ каждый.</p>`}};
+/* Частые вопросы по статье — 5 штук, краткий ответ. Тексты — ГИПОТЕЗА (Q-063) */
+const ART_FAQ={
+ statuses:[
+  ['Сколько документ бывает в статусе «В обработке»?','Обычно до одного рабочего дня. Если дольше — напишите нам в чат, проверим.'],
+  ['Можно ли изменить документ «На подписании»?','Да, но подписи, которые уже поставлены, сбросятся — документ придётся подписать заново.'],
+  ['Где посмотреть причину отклонения?','В самом документе: над содержимым — блок «Документ отклонён» с комментарием.'],
+  ['Удаляются ли черновики?','Черновики можно удалить вручную. Срок автоматического хранения — TODO: уточнить у аналитиков.'],
+  ['Придёт ли уведомление о смене статуса?','Да, в колокольчике в шапке кабинета. Почтовые уведомления включаются в настройках профиля.']],
+ submit:[
+  ['Что делать, если кнопки «Создать» нет?','У вашей роли нет права создавать документы. Обратитесь к администратору организации.'],
+  ['Можно ли подписать документ без носителя?','Нет, для подписи нужен носитель с действующим сертификатом, подключённый к компьютеру.'],
+  ['Кто может подписывать документы организации?','Сотрудники с правом подписи. Право выдаёт администратор на основании доверенности.'],
+  ['Что будет, если закрыть вкладку до отправки?','Ничего не потеряется: черновик сохраняется автоматически, его можно найти в реестре.'],
+  ['Как понять, что документ ушёл в биржу?','Статус сменится на «В обработке», а в колокольчике появится уведомление.']],
+ upload:[
+  ['Какие форматы файлов поддерживаются?','PDF, документы Office и изображения, до 5 МБ каждый.'],
+  ['Можно ли загрузить несколько файлов сразу?','Да, перетащите их в область загрузки или выберите несколько файлов в окне.'],
+  ['Что делать, если поля распознались с ошибкой?','Исправьте их вручную в форме перед подписанием — распознанные значения можно редактировать.'],
+  ['Файл не загружается — что проверить?','Размер и формат файла, а также подключение к интернету. Если не помогло — напишите в чат.'],
+  ['Можно ли заменить загруженный файл?','Да, пока документ в статусе «Черновик»: удалите файл и загрузите новый.']],
+ renew:[
+  ['Сколько стоит продление сертификата?','Стоимость устанавливает удостоверяющий центр — уточните в его кабинете.'],
+  ['Можно ли продлить сертификат после окончания срока?','Продлить нельзя — придётся выпускать новый сертификат с проверкой личности в УЦ.'],
+  ['Нужно ли заново выдавать доверенность?','Нет, если подписант тот же и доверенность ещё действует.'],
+  ['Что будет с документами, подписанными старым сертификатом?','Они остаются действительными, переподписывать их не нужно.'],
+  ['Как узнать, что срок подходит к концу?','За месяц до окончания в кабинете появится уведомление в колокольчике.']]};
+const artFaq=k=>`<section class="art-faq"><h2 class="t-h6">Частые вопросы</h2><div class="faq">${ART_FAQ[k].map(([q,a])=>`<details><summary>${q}<svg class="ico"><use href="#i-chev"/></svg></summary><div class="fa"><span class="sec">${a}</span></div></details>`).join('')}</div></section>`;
+let curMat='submit',vt=0,vTimer=null;
+$('#art-faq').innerHTML=artFaq('renew');
+const fmt=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
+function vRender(){const v=$('#mvid');if(!v)return;$('#v-time').textContent=`${fmt(vt)} / 2:40`;$('#v-fill').style.width=(vt/160*100)+'%';const pl=v.classList.contains('play');v.querySelector('.bar [data-vplay]').innerHTML=ico(pl?'i-pause':'i-play')}
+function vStop(){clearInterval(vTimer);vTimer=null;$('#mvid')?.classList.remove('play')}
+function renderMat(id){vStop();vt=0;curMat=id;const [tid,tt,items]=MAT[0],it=items.find(x=>x[0]===id),b=MAT_BODY[id];
+ $('#mat-crumbs').innerHTML=`<a data-go="home">Помощь</a><span>/</span><a data-page="guides">Полезные материалы</a><span>/</span><span>${tt}</span>`;
+ $('#mat-eb').textContent=tt;$('#mat-title').textContent=it[1];$('#mat-cap').innerHTML=`${b.r} · Обновлено <span class="num">${b.u}</span>`;
+ $('#mat-main').innerHTML=b.html;$('#mat-faq').innerHTML=artFaq(id);
+ $('#mat-nav-t').textContent=tt;
+ $('#mat-nav').innerHTML=items.map(([k,t])=>`<button type="button" ${k?`data-mat="${k}"`:'data-stub'} class="${k===id?'on':''}">${t}</button>`).join('');
+ }
+function openMat(id){renderMat(id);go('guide');$('#main').scrollTop=0}
+renderMat('submit');
+document.addEventListener('click',e=>{const m=e.target.closest('[data-mat]');if(m){const st=e.target.closest('[data-stub]');if(st&&m.contains(st))return;e.preventDefault();e.stopPropagation();openMat(m.dataset.mat);return}
+ if(e.target.closest('[data-vplay]')){const v=$('#mvid');if(v.classList.toggle('play')){vTimer=setInterval(()=>{vt=Math.min(160,vt+1);if(vt>=160)vStop();vRender()},1000)}else{clearInterval(vTimer);vTimer=null}vRender();return}
+ const sk=e.target.closest('[data-vseek]');if(sk){vt=+sk.dataset.vseek;vRender()}},true);
+$('#mat-cards').innerHTML=MAT.map(([tid,t,items],i)=>`<article class="mcard" ${i===0?`data-mat="${items[0][0]}"`:'data-stub'} tabindex="0" role="link" aria-label="${t}"><h2 class="t-subtitle-2">${t}</h2>${items.slice(0,3).map(([k,x])=>`<button type="button" class="ql" ${k?`data-mat="${k}"`:'data-stub'}>${x}</button>`).join('')}<span class="all">Перейти</span></article>`).join('');
+$('#mat-q').oninput=()=>{const q=$('#mat-q').value.trim().toLowerCase();let n=0;
+ $$('#mat-cards .mcard').forEach((c,i)=>{const [tid,t,items]=MAT[i];const ok=!q||(t+' '+items.map(x=>x[1]).join(' ')).toLowerCase().includes(q);c.classList.toggle('hidden',!ok);n+=ok});
+ $('#mat-empty').classList.toggle('hidden',n>0);$('#mat-cards').classList.toggle('hidden',!n)};
+/* Частые вопросы: темы слева, вопросы справа (аккордеон). Популярные — подборка из тем; первый открыт */
+{const POP=[[0,0],[0,1],[1,0],[2,0]],ART={sign:['Как продлить сертификат электронной подписи','article'],docs:['Как подать документ и подписать его','mat:submit'],access:['Как выдать сотруднику право подписи',''],services:['Как подключить услугу',''],reports:['Как сдать отчётность в биржу',''],cabinet:['Как сменить организацию','']};
+ const more=id=>{const a=ART[id];return `<a class="lnk" href="#" ${a[1]?(a[1].startsWith('mat:')?`data-mat="${a[1].slice(4)}"`:`data-page="${a[1]}"`):'data-stub'}>Подробнее в статье «${a[0]}» <svg class="ico"><use href="#i-arr"/></svg></a>`};
+ const item=([tid,q,a],open)=>`<details${open?' open':''}><summary>${q}<svg class="ico"><use href="#i-chev"/></svg></summary><div class="fa"><span class="sec">${a}</span>${more(tid)}</div></details>`;
+ const secs=[['pop','Популярные',POP.map(([t,k])=>[TOPICS[t][0],...TOPICS[t][2][k]])],...TOPICS.map(([id,t,qs])=>[id,t,qs.map(x=>[id,...x])])];
+ /* Поиск и чипы-темы — та же логика, что на «Статьи по системе»: «Все» показывает вопросы всех тем */
+ let curSec='Все';
+ const chips=$('#faq-nav');
+ const show=()=>{const q=$('#faq-q').value.trim().toLowerCase();let n=0;
+  const html=secs.slice(1).filter(([id,t])=>curSec==='Все'||t===curSec).map(([id,t,qs],gi)=>{const hits=qs.filter(x=>!q||(x[1]+x[2]).toLowerCase().includes(q));n+=hits.length;
+   return hits.length?`<div class="sblock faqg"><h2 class="t-h6">${t}</h2><div class="faq">${hits.map((x,i)=>item(x,!q&&curSec!=='Все'&&i===0)).join('')}</div></div>`:''}).join('');
+  $('#faq-main').innerHTML=html;$('#faq-main').classList.toggle('hidden',!n);$('#faq-empty').classList.toggle('hidden',n>0)};
+ chips.innerHTML=['Все',...secs.slice(1).map(x=>x[1])].map(t=>`<button class="chip${t==='Все'?' on':''}" type="button">${t}</button>`).join('');
+ chips.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;curSec=b.textContent;chips.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));show()};
+ $('#faq-q').oninput=show;show()}
+/* Поиск и фильтр-чипы над списком: чип — тема (тема карточки или раздел статьи), поиск — по тексту карточки */
+$$('.sblock[data-filter]').forEach(sb=>{const list=$(sb.dataset.filter),cards=[...list.children],tag=c=>(c.querySelector('h3,.caption')||{}).textContent;
+ const tags=['Все',...new Set(cards.map(tag))],chips=sb.querySelector('.chips'),inp=sb.querySelector('input'),empty=list.nextElementSibling;let cur='Все';
+ chips.innerHTML=tags.map(t=>`<button class="chip${t==='Все'?' on':''}" type="button">${t}</button>`).join('');
+ const apply=()=>{const q=inp.value.trim().toLowerCase();let n=0;cards.forEach(c=>{const ok=(cur==='Все'||tag(c)===cur)&&(!q||c.textContent.toLowerCase().includes(q));c.classList.toggle('hidden',!ok);n+=ok});empty.classList.toggle('hidden',n>0);list.classList.toggle('hidden',!n)};
+ chips.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.textContent;chips.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));apply()};inp.oninput=apply;});
+go('outside'); /* все сценарии — с главной кабинета (рев. 45) */
+}
+</script>
+<script>/* просмотр: кадр 1440×920 масштабируется под окно */(function(){var f=function(){var a=document.querySelector(".app");if(a)a.style.zoom=Math.min((innerWidth-48)/1440,(innerHeight-48)/920);};addEventListener("resize",f);f();})();</script>
+</body>
+</html>

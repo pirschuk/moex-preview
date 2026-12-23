@@ -1,0 +1,233 @@
+/* Сгенерировано tools/build_tokens_css.py из design-system/tokens/*.json. Не править вручную. */
+:root {
+  /* Примитивы */
+  --color-brand-accent-brand-1: #FFFCFB;
+  --color-brand-accent-brand-9: #FF0508;
+  --color-brand-primary-0: #FFFFFF;
+  --color-brand-primary-200: #EEEEEE;
+  --color-brand-primary-700: #616161;
+  --color-brand-primary-800: #424242;
+  --color-brand-primary-900: #212121;
+  --color-brand-0: #FFFFFF;
+  --color-brand-50: #FFE6E6;
+  --color-brand-500: #FF0508;
+  --color-error-200: #F6ABBF;
+  --color-error-50: #FDEBF0;
+  --color-error-500: #EB3B69;
+  --color-error-600: #C83259;
+  --color-error-error-10: #DC295D;
+  --color-error-error-11: #CE1452;
+  --color-error-error-3: #FFE9EC;
+  --color-error-error-4: #FFDBE0;
+  --color-error-error-9: #EB3B69;
+  --color-info-100: #D3DAFB;
+  --color-info-300: #8C9EF5;
+  --color-info-50: #EDF0FD;
+  --color-info-500: #4865EF;
+  --color-info-600: #3D56CB;
+  --color-info-900: #202D6C;
+  --color-info-info-10: #405AD4;
+  --color-info-info-11: #3D57D0;
+  --color-info-info-3: #EDF2FF;
+  --color-info-info-4: #DFE9FF;
+  --color-info-info-9: #4865EF;
+  --color-neutral-primary-neutral-0: #FFFFFF;
+  --color-neutral-primary-neutral-1: #FCFCFD;
+  --color-neutral-primary-neutral-10: #80828D;
+  --color-neutral-primary-neutral-11: #62636C;
+  --color-neutral-primary-neutral-12: #1E1F24;
+  --color-neutral-primary-neutral-13: #000000;
+  --color-neutral-primary-neutral-3: #EFF0F3;
+  --color-neutral-primary-neutral-4: #E7E8EC;
+  --color-neutral-primary-neutral-5: #E0E1E6;
+  --color-neutral-primary-neutral-6: #D8D9E0;
+  --color-neutral-primary-neutral-7: #CDCED7;
+  --color-neutral-primary-neutral-8: #B9BBC6;
+  --color-neutral-primary-neutral-9: #8B8D98;
+  --color-neutral-0: #FFFFFF;
+  --color-neutral-100: #F5F5F5;
+  --color-neutral-200: #EEEEEE;
+  --color-neutral-50: #FAFAFA;
+  --color-neutral-500: #9E9E9E;
+  --color-neutral-600: #757575;
+  --color-neutral-700: #616161;
+  --color-neutral-800: #424242;
+  --color-neutral-900: #212121;
+  --color-status-01-status-01-11: #A13498;
+  --color-status-03-status-03-11: #007BBE;
+  --color-status-04-status-04-11: #00834E;
+  --color-success-400: #5CBF2A;
+  --color-success-50: #E5F2DA;
+  --color-success-500: #3CB30A;
+  --color-success-600: #268C01;
+  --color-success-success-1: #FBFEFA;
+  --color-success-success-10: #33A100;
+  --color-success-success-11: #1B8200;
+  --color-success-success-4: #D8F2D1;
+  --color-success-success-9: #3CAE0B;
+  --color-warning-100: #FFE7D4;
+  --color-warning-600: #D97634;
+  --color-warning-700: #B35722;
+  --color-warning-warning-1: #FEFCFB;
+  --color-warning-warning-10: #F38E3E;
+  --color-warning-warning-11: #BF5F00;
+  --color-warning-warning-3: #FFEAD5;
+  --color-warning-warning-4: #FFDAB7;
+  --color-warning-warning-6: #FFBD85;
+  --color-warning-warning-8: #F59040;
+  --color-light-icon-disabled: #9E9E9E;
+  --color-light-icon-secondary: #616161;
+  --color-light-text-disabled: #757575;
+  --color-light-text-primary: #212121;
+  --color-light-text-secondary: #616161;
+  --color-button-ghost-default-bg: #00000000;
+  --color-button-ghost-default-color: #212121;
+  --color-button-outline-default-bg: #00000000;
+  --color-button-outline-default-color: #212121;
+  --color-button-primary-default-bg: #212121;
+  --color-button-primary-default-color: #FFFFFF;
+  --color-button-secondary-default-bg: #F5F5F5;
+  --color-button-secondary-default-color: #212121;
+  --color-button-secondary-disable-bg: #EEEEEE;
+  --color-button-secondary-disable-color: #9E9E9E;
+  --color-button-secondary-press-bg: #E0E0E0;
+  --color-button-secondary-press-color: #212121;
+  --color-dropdown-menu-bg: #FFFFFF;
+  --color-dropdown-menu-caption-color: #616161;
+  --color-dropdown-menu-default-bg: #FFFFFF00;
+  --color-dropdown-menu-default-color: #212121;
+  --color-dropdown-menu-icon-color: #212121;
+  --color-input-caption-color: #616161;
+  --color-input-default-bg: #FFFFFF;
+  --color-input-disable-bg: #FAFAFA;
+  --color-input-error-bg: #FFFFFF;
+  --color-input-error-caption-color: #C83259;
+  --color-input-error-icon-color: #EB3B69;
+  --color-input-focus-bg: #FFFFFF;
+  --color-input-icon-color: #616161;
+  --color-input-inputvalue-color: #212121;
+  --color-input-label-color: #9E9E9E;
+  --color-input-requared-color: #EB3B69;
+  --color-scroll-default-trumb-color: #9E9E9E;
+  --color-scroll-bg: #EEEEEE;
+  --color-stepper-icon-bg: #F3F9F1;
+  --color-stepper-accent: #1B6403;
+  --color-stepper-number-bg: #B2B4B74D;
+  --color-stepper-line: #7A8187;
+  --color-stepper-error-bg: #FEF4F1;
+  --color-stepper-error: #D70000;
+  --space-0: 0px;
+  --space-25: 2px;
+  --space-50: 4px;
+  --space-75: 6px;
+  --space-100: 8px;
+  --space-125: 10px;
+  --space-150: 12px;
+  --space-200: 16px;
+  --space-300: 24px;
+  --space-400: 32px;
+  --space-500: 40px;
+  --space-600: 48px;
+  --space-800: 64px;
+  --space-1000: 80px;
+  --radius-50: 4px;
+  --radius-75: 6px;
+  --radius-100: 8px;
+  --radius-125: 10px;
+  --radius-150: 12px;
+  --radius-200: 16px;
+  --radius-300: 24px;
+  --radius-full: 999px;
+  --border-width-default: 1px;
+  --border-width-strong: 2px;
+  --size-icon-xs: 16px;
+  --size-icon-sm: 20px;
+  --size-icon-md: 24px;
+  --size-control-sm: 32px;
+  --size-control-md: 40px;
+  --size-control-lg: 48px;
+  --size-control-xl: 56px;
+  --size-header: 72px;
+  --size-container-max: 1174px;
+  --size-form-max: 800px;
+  --size-field-third: 256px;
+  --size-field-two-thirds: 528px;
+  --size-field-full: 800px;
+  --font-family-base: Inter, sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --shadow-sm: 0px 2px 12px 0px #21212114;
+  --shadow-md: 0px 6px 16px 0px #21212114;
+  --shadow-lg: 0px 8px 24px 0px #2121211F;
+  /* Семантика (черновик) */
+  --color-text-primary: var(--color-neutral-primary-neutral-12);
+  --color-text-secondary: var(--color-neutral-primary-neutral-11);
+  --color-text-tertiary: var(--color-neutral-primary-neutral-9);
+  --color-text-inverse: var(--color-neutral-primary-neutral-0);
+  --color-text-link: var(--color-info-info-11);
+  --color-text-required: var(--color-error-error-9);
+  --color-text-error: var(--color-error-error-11);
+  --color-bg-page: var(--color-neutral-primary-neutral-3);
+  --color-bg-surface: var(--color-neutral-primary-neutral-0);
+  --color-bg-subtle: var(--color-neutral-primary-neutral-1);
+  --color-bg-disabled: var(--color-neutral-primary-neutral-1);
+  --color-bg-hover: var(--color-neutral-primary-neutral-3);
+  --color-bg-muted: var(--color-neutral-primary-neutral-4);
+  --color-bg-chip: var(--color-neutral-primary-neutral-6); /* черновик: заливной бабл быстрого сообщения на сером фоне (DEC-006, рев. 8) */
+  --color-bg-chip-hover: var(--color-neutral-primary-neutral-7); /* черновик */
+  --color-bg-inverse: var(--color-neutral-primary-neutral-12); /* черновик: чёрный кружок аватара поддержки в чате (DEC-004 рев. 48, DEC-006 рев. 44) */
+  --color-bg-promo: var(--color-warning-warning-3);
+  --color-bg-promo-warm: #F0DECD; /* черновик: значение от дизайнера, примитива в палитре нет (DEC-004, рев. 34) */
+  --color-border-default: var(--color-neutral-primary-neutral-7);
+  --color-border-strong: var(--color-neutral-primary-neutral-9);
+  --color-border-selected: var(--color-neutral-primary-neutral-12);
+  --color-border-disabled: var(--color-neutral-primary-neutral-5);
+  --color-border-control-disabled: var(--color-neutral-primary-neutral-6);
+  --color-action-primary-bg: var(--color-neutral-primary-neutral-12);
+  --color-action-primary-fg: var(--color-neutral-primary-neutral-0);
+  --color-action-secondary-bg: var(--color-neutral-primary-neutral-3);
+  --color-action-secondary-bg-pressed: var(--color-neutral-primary-neutral-5);
+  --color-action-secondary-fg: var(--color-neutral-primary-neutral-12);
+  --color-action-secondary-bg-disabled: var(--color-neutral-primary-neutral-3);
+  --color-action-secondary-fg-disabled: var(--color-neutral-primary-neutral-9);
+  --color-brand-default: var(--color-brand-accent-brand-9);
+  --color-status-info: var(--color-info-info-11);
+  --color-status-success: var(--color-success-success-11);
+  --color-status-success-bg: var(--color-success-success-4);
+  --color-status-warning: var(--color-warning-warning-11);
+  --color-status-error: var(--color-error-error-11);
+  --color-status-info-bg: var(--color-info-info-3);
+  --color-status-info-border: var(--color-info-info-9);
+  --color-status-error-bg: var(--color-error-error-3);
+  --color-status-error-border: var(--color-error-error-9);
+  --color-status-warning-bg: var(--color-warning-warning-3);
+  --color-ui-text-primary: var(--color-neutral-primary-neutral-12);
+  --color-ui-text-secondary: var(--color-neutral-primary-neutral-11);
+  --color-ui-text-placeholder: var(--color-neutral-primary-neutral-9);
+  --color-ui-text-strong: var(--color-neutral-800);
+  --color-chat-bubble-out: var(--color-info-info-4);
+  --color-rating-star: var(--color-warning-warning-8);
+}
+
+/* Типографика */
+.t-display { font-family: var(--font-family-base); font-weight: 600; font-size: 48px; line-height: 56px; letter-spacing: -0.02em; }
+.t-h3 { font-family: var(--font-family-base); font-weight: 600; font-size: 32px; line-height: 40px; letter-spacing: 0; }
+.t-h4 { font-family: var(--font-family-base); font-weight: 600; font-size: 28px; line-height: 36px; letter-spacing: 0; }
+.t-h5 { font-family: var(--font-family-base); font-weight: 700; font-size: 24px; line-height: 32px; letter-spacing: 0; }
+.t-h5-semibold { font-family: var(--font-family-base); font-weight: 600; font-size: 24px; line-height: 32px; letter-spacing: 0; }
+.t-h6 { font-family: var(--font-family-base); font-weight: 600; font-size: 20px; line-height: 28px; letter-spacing: 0; }
+.t-h6-bold { font-family: var(--font-family-base); font-weight: 700; font-size: 20px; line-height: 28px; letter-spacing: 0; }
+.t-subtitle-1 { font-family: var(--font-family-base); font-weight: 400; font-size: 20px; line-height: 28px; letter-spacing: 0; }
+.t-subtitle-2 { font-family: var(--font-family-base); font-weight: 500; font-size: 18px; line-height: 24px; letter-spacing: 0; }
+.t-body-1 { font-family: var(--font-family-base); font-weight: 400; font-size: 16px; line-height: 24px; letter-spacing: 0; }
+.t-body-2 { font-family: var(--font-family-base); font-weight: 400; font-size: 14px; line-height: 20px; letter-spacing: 0; }
+.t-body-2-compact { font-family: var(--font-family-base); font-weight: 400; font-size: 14px; line-height: 16px; letter-spacing: 0; }
+.t-caption { font-family: var(--font-family-base); font-weight: 400; font-size: 12px; line-height: 16px; letter-spacing: 0.005em; }
+.t-label-0 { font-family: var(--font-family-base); font-weight: 500; font-size: 18px; line-height: 24px; letter-spacing: 0; }
+.t-label-1 { font-family: var(--font-family-base); font-weight: 500; font-size: 16px; line-height: 24px; letter-spacing: 0; }
+.t-label-1-compact { font-family: var(--font-family-base); font-weight: 500; font-size: 16px; line-height: 20px; letter-spacing: 0; }
+.t-label-2 { font-family: var(--font-family-base); font-weight: 500; font-size: 14px; line-height: 20px; letter-spacing: 0; }
+.t-label-2-compact { font-family: var(--font-family-base); font-weight: 500; font-size: 14px; line-height: 16px; letter-spacing: 0; }
+.t-label-3 { font-family: var(--font-family-base); font-weight: 500; font-size: 12px; line-height: 16px; letter-spacing: 0.0075em; }
